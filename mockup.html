@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TaskFlow — Side Panel Mockup</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    display: flex;
+    gap: 40px;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 40px;
+    background: #E5E5E5;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    min-height: 100vh;
+  }
+
+  .label-tag {
+    text-align: center;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 12px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  /* ── PANEL FRAME ── */
+  .panel {
+    width: 360px;
+    min-height: 700px;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.12), 0 2px 8px rgba(0,0,0,0.08);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+
+  /* ── LIGHT THEME ── */
+  .light {
+    --bg: #FAFAFA;
+    --surface: #FFFFFF;
+    --text: #1A1A1A;
+    --text-secondary: #6B7280;
+    --border: #E5E7EB;
+    --accent: #4F46E5;
+    --accent-light: #EEF2FF;
+    --priority-high: #DC2626;
+    --priority-med: #F59E0B;
+    --priority-low: #16A34A;
+    --timer-warn: #DC2626;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08);
+    --category-work: #4F46E5;
+    --category-personal: #059669;
+    --checkbox-bg: #E5E7EB;
+    --completed-text: #9CA3AF;
+    --hover: #F3F4F6;
+    background: var(--bg);
+    color: var(--text);
+  }
+
+  /* ── DARK THEME ── */
+  .dark {
+    --bg: #0F0F0F;
+    --surface: #1A1A1A;
+    --text: #E5E5E5;
+    --text-secondary: #9CA3AF;
+    --border: #2A2A2A;
+    --accent: #6366F1;
+    --accent-light: #1E1B4B;
+    --priority-high: #EF4444;
+    --priority-med: #FBBF24;
+    --priority-low: #22C55E;
+    --timer-warn: #EF4444;
+    --shadow: 0 1px 3px rgba(0,0,0,0.3);
+    --category-work: #818CF8;
+    --category-personal: #34D399;
+    --checkbox-bg: #2A2A2A;
+    --completed-text: #4B5563;
+    --hover: #222222;
+    background: var(--bg);
+    color: var(--text);
+  }
+
+  /* ── HEADER ── */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .logo {
+    width: 22px;
+    height: 22px;
+    background: var(--accent);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .app-name {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+  }
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .current-time {
+    font-family: 'SF Mono', 'Cascadia Code', 'Consolas', monospace;
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+  .theme-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  /* ── GLOBAL TIMER ── */
+  .timer-section {
+    padding: 16px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+  .timer-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--text-secondary);
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .timer-display {
+    font-family: 'SF Mono', 'Cascadia Code', 'Consolas', monospace;
+    font-size: 32px;
+    font-weight: 700;
+    text-align: center;
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+  }
+  .timer-progress {
+    width: 100%;
+    height: 4px;
+    background: var(--checkbox-bg);
+    border-radius: 2px;
+    margin-bottom: 12px;
+    overflow: hidden;
+  }
+  .timer-progress-fill {
+    height: 100%;
+    width: 62%;
+    background: var(--accent);
+    border-radius: 2px;
+    transition: width 0.3s;
+  }
+  .timer-progress-fill.warn {
+    background: var(--timer-warn);
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.5; } }
+  .timer-controls {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+  }
+  .timer-btn {
+    padding: 5px 14px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .timer-btn.active {
+    background: var(--accent);
+    color: white;
+    border-color: var(--accent);
+  }
+  .quick-times {
+    display: flex;
+    gap: 6px;
+    margin-top: 10px;
+    justify-content: center;
+  }
+  .quick-time {
+    padding: 3px 10px;
+    border-radius: 12px;
+    background: var(--accent-light);
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+  }
+
+  /* ── CATEGORY TABS ── */
+  .category-tabs {
+    display: flex;
+    gap: 4px;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+    background: var(--surface);
+  }
+  .cat-tab {
+    padding: 5px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    color: var(--text-secondary);
+    background: transparent;
+    border: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .cat-tab.active {
+    background: var(--accent-light);
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .cat-badge {
+    background: var(--checkbox-bg);
+    color: var(--text-secondary);
+    font-size: 10px;
+    padding: 1px 6px;
+    border-radius: 10px;
+    font-weight: 600;
+  }
+  .cat-tab.active .cat-badge {
+    background: var(--accent);
+    color: white;
+  }
+  .cat-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+  .cat-add {
+    color: var(--text-secondary);
+    font-size: 16px;
+    padding: 5px 8px;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+  }
+
+  /* ── TASK LIST ── */
+  .task-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px 12px;
+  }
+  .category-group {
+    margin-bottom: 12px;
+  }
+  .category-header {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--text-secondary);
+    font-weight: 600;
+    padding: 8px 4px 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .category-header .cat-dot {
+    width: 6px;
+    height: 6px;
+  }
+
+  /* ── TASK CARD ── */
+  .task-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 6px;
+    box-shadow: var(--shadow);
+    cursor: grab;
+    transition: background 0.15s;
+  }
+  .task-card:hover {
+    background: var(--hover);
+  }
+  .task-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .drag-handle {
+    color: var(--border);
+    font-size: 14px;
+    cursor: grab;
+    user-select: none;
+  }
+  .checkbox {
+    width: 18px;
+    height: 18px;
+    border-radius: 5px;
+    border: 2px solid var(--checkbox-bg);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .checkbox.checked {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+    font-size: 11px;
+  }
+  .task-info {
+    flex: 1;
+    min-width: 0;
+  }
+  .task-title {
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+  .task-title.completed {
+    text-decoration: line-through;
+    color: var(--completed-text);
+  }
+  .task-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 3px;
+  }
+  .priority-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .task-timer-badge {
+    font-family: 'SF Mono', 'Cascadia Code', 'Consolas', monospace;
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: var(--accent-light);
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .task-timer-badge.running {
+    background: var(--accent);
+    color: white;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  .subtask-count {
+    font-size: 10px;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 3px;
+  }
+  .expand-chevron {
+    color: var(--text-secondary);
+    font-size: 12px;
+    cursor: pointer;
+    padding: 2px;
+  }
+
+  /* ── EXPANDED TASK ── */
+  .task-expanded {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+  .task-description {
+    font-size: 12px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+    margin-bottom: 10px;
+    padding: 6px 8px;
+    background: var(--bg);
+    border-radius: 6px;
+  }
+  .subtask-list {
+    list-style: none;
+    margin-bottom: 10px;
+  }
+  .subtask-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 0;
+    font-size: 12px;
+  }
+  .subtask-checkbox {
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
+    border: 1.5px solid var(--checkbox-bg);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+  }
+  .subtask-checkbox.checked {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+  }
+  .subtask-text.done {
+    text-decoration: line-through;
+    color: var(--completed-text);
+  }
+  .task-actions {
+    display: flex;
+    gap: 6px;
+  }
+  .task-action-btn {
+    padding: 4px 10px;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-secondary);
+    font-size: 11px;
+    cursor: pointer;
+  }
+  .task-action-btn.delete {
+    color: var(--priority-high);
+    border-color: var(--priority-high);
+  }
+
+  /* ── COMPLETED GROUP ── */
+  .completed-group {
+    opacity: 0.5;
+    margin-top: 8px;
+  }
+  .completed-group .task-card {
+    box-shadow: none;
+  }
+
+  /* ── ADD TASK BAR ── */
+  .add-bar {
+    padding: 12px 16px;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .add-input {
+    flex: 1;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13px;
+    outline: none;
+    font-family: inherit;
+  }
+  .add-input::placeholder {
+    color: var(--text-secondary);
+  }
+  .add-extras {
+    display: flex;
+    gap: 4px;
+  }
+  .add-extra-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-secondary);
+    font-size: 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .add-submit {
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+    border: none;
+    background: var(--accent);
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* ── DUE DATE ── */
+  .due-date {
+    font-size: 10px;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 3px;
+  }
+  .due-date.overdue {
+    color: var(--priority-high);
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== LIGHT THEME ==================== -->
+<div>
+  <div class="label-tag" style="color: #1A1A1A;">Light Mode</div>
+  <div class="panel light">
+
+    <!-- HEADER -->
+    <div class="header">
+      <div class="header-left">
+        <div class="logo">T</div>
+        <span class="app-name">TaskFlow</span>
+      </div>
+      <div class="header-right">
+        <span class="current-time">14:32:08</span>
+        <div class="theme-btn">☀️</div>
+      </div>
+    </div>
+
+    <!-- GLOBAL TIMER -->
+    <div class="timer-section">
+      <div class="timer-label">Session Timer</div>
+      <div class="timer-display">01:24:33</div>
+      <div class="timer-progress">
+        <div class="timer-progress-fill"></div>
+      </div>
+      <div class="timer-controls">
+        <button class="timer-btn active">⏸ Pause</button>
+        <button class="timer-btn">↻ Reset</button>
+      </div>
+      <div class="quick-times">
+        <button class="quick-time">25m</button>
+        <button class="quick-time">45m</button>
+        <button class="quick-time">1h</button>
+        <button class="quick-time">2h</button>
+      </div>
+    </div>
+
+    <!-- CATEGORY TABS -->
+    <div class="category-tabs">
+      <button class="cat-tab active">All <span class="cat-badge">7</span></button>
+      <button class="cat-tab"><span class="cat-dot" style="background:#4F46E5"></span>Work <span class="cat-badge">4</span></button>
+      <button class="cat-tab"><span class="cat-dot" style="background:#059669"></span>Personal <span class="cat-badge">3</span></button>
+      <button class="cat-add">+</button>
+    </div>
+
+    <!-- TASK LIST -->
+    <div class="task-list">
+
+      <!-- Work Category -->
+      <div class="category-group">
+        <div class="category-header">
+          <span class="cat-dot" style="background:#4F46E5"></span> Work
+        </div>
+
+        <!-- Task 1: Expanded -->
+        <div class="task-card">
+          <div class="task-top">
+            <span class="drag-handle">⠿</span>
+            <div class="checkbox"></div>
+            <div class="task-info">
+              <div class="task-title">Implement auth flow</div>
+              <div class="task-meta">
+                <span class="priority-dot" style="background:#DC2626"></span>
+                <span class="task-timer-badge running">⏱ 32:15</span>
+                <span class="subtask-count">☐ 2/4</span>
+              </div>
+            </div>
+            <span class="expand-chevron">▾</span>
+          </div>
+          <div class="task-expanded">
+            <div class="task-description">OAuth2 with refresh tokens. Need to handle callback URL and token storage securely.</div>
+            <ul class="subtask-list">
+              <li class="subtask-item">
+                <div class="subtask-checkbox checked">✓</div>
+                <span class="subtask-text done">Set up OAuth provider</span>
+              </li>
+              <li class="subtask-item">
+                <div class="subtask-checkbox checked">✓</div>
+                <span class="subtask-text done">Create login endpoint</span>
+              </li>
+              <li class="subtask-item">
+                <div class="subtask-checkbox"></div>
+                <span class="subtask-text">Handle callback URL</span>
+              </li>
+              <li class="subtask-item">
+                <div class="subtask-checkbox"></div>
+                <span class="subtask-text">Token refresh logic</span>
+              </li>
+            </ul>
+            <div class="task-actions">
+              <button class="task-action-btn">📅 Due Mar 22</button>
+              <button class="task-action-btn">⏱ 45m</button>
+              <button class="task-action-btn delete">🗑 Delete</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Task 2 -->
+        <div class="task-card">
+          <div class="task-top">
+            <span class="drag-handle">⠿</span>
+            <div class="checkbox"></div>
+            <div class="task-info">
+              <div class="task-title">Write API documentation</div>
+              <div class="task-meta">
+                <span class="priority-dot" style="background:#F59E0B"></span>
+                <span class="task-timer-badge">⏱ 1h</span>
+                <span class="due-date">📅 Mar 21</span>
+              </div>
+            </div>
+            <span class="expand-chevron">▸</span>
+          </div>
+        </div>
+
+        <!-- Task 3 -->
+        <div class="task-card">
+          <div class="task-top">
+            <span class="drag-handle">⠿</span>
+            <div class="checkbox"></div>
+            <div class="task-info">
+              <div class="task-title">Review PR #142</div>
+              <div class="task-meta">
+                <span class="priority-dot" style="background:#16A34A"></span>
+              </div>
+            </div>
+            <span class="expand-chevron">▸</span>
+          </div>
+        </div>
+
+        <!-- Completed -->
+        <div class="completed-group">
+          <div class="task-card">
+            <div class="task-top">
+              <span class="drag-handle">⠿</span>
+              <div class="checkbox checked">✓</div>
+              <div class="task-info">
+                <div class="task-title completed">Set up CI pipeline</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Personal Category -->
+      <div class="category-group">
+        <div class="category-header">
+          <span class="cat-dot" style="background:#059669"></span> Personal
+        </div>
+
+        <div class="task-card">
+          <div class="task-top">
+            <span class="drag-handle">⠿</span>
+            <div class="checkbox"></div>
+            <div class="task-info">
+              <div class="task-title">Grocery shopping</div>
+              <div class="task-meta">
+                <span class="priority-dot" style="background:#F59E0B"></span>
+                <span class="subtask-count">☐ 0/3</span>
+                <span class="due-date overdue">📅 Overdue</span>
+              </div>
+            </div>
+            <span class="expand-chevron">▸</span>
+          </div>
+        </div>
+
+        <div class="task-card">
+          <div class="task-top">
+            <span class="drag-handle">⠿</span>
+            <div class="checkbox"></div>
+            <div class="task-info">
+              <div class="task-title">Read chapter 5</div>
+              <div class="task-meta">
+                <span class="priority-dot" style="background:#16A34A"></span>
+                <span class="task-timer-badge">⏱ 30m</span>
+              </div>
+            </div>
+            <span class="expand-chevron">▸</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ADD TASK BAR -->
+    <div class="add-bar">
+      <input class="add-input" placeholder="Add a task..." />
+      <div class="add-extras">
+        <button class="add-extra-btn" title="Category">📁</button>
+        <button class="add-extra-btn" title="Priority">🔴</button>
+      </div>
+      <button class="add-submit">+</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ==================== DARK THEME ==================== -->
+<div>
+  <div class="label-tag" style="color: #1A1A1A;">Dark Mode</div>
+  <div class="panel dark">
+
+    <!-- HEADER -->
+    <div class="header">
+      <div class="header-left">
+        <div class="logo">T</div>
+        <span class="app-name">TaskFlow</span>
+      </div>
+      <div class="header-right">
+        <span class="current-time">14:32:08</span>
+        <div class="theme-btn">🌙</div>
+      </div>
+    </div>
+
+    <!-- GLOBAL TIMER -->
+    <div class="timer-section">
+      <div class="timer-label">Session Timer</div>
+      <div class="timer-display" style="color: var(--timer-warn);">00:04:12</div>
+      <div class="timer-progress">
+        <div class="timer-progress-fill warn" style="width: 93%;"></div>
+      </div>
+      <div class="timer-controls">
+        <button class="timer-btn active">⏸ Pause</button>
+        <button class="timer-btn">↻ Reset</button>
+      </div>
+      <div class="quick-times">
+        <button class="quick-time">25m</button>
+        <button class="quick-time">45m</button>
+        <button class="quick-time">1h</button>
+        <button class="quick-time">2h</button>
+      </div>
+    </div>
+
+    <!-- CATEGORY TABS -->
+    <div class="category-tabs">
+      <button class="cat-tab active">All <span class="cat-badge">7</span></button>
+      <button class="cat-tab"><span class="cat-dot" style="background:#818CF8"></span>Work <span class="cat-badge">4</span></button>
+      <button class="cat-tab"><span class="cat-dot" style="background:#34D399"></span>Personal <span class="cat-badge">3</span></button>
+      <button class="cat-add">+</button>
+    </div>
+
+    <!-- TASK LIST -->
+    <div class="task-list">
+
+      <!-- Work Category -->
+      <div class="category-group">
+        <div class="category-header">
+          <span class="cat-dot" style="background:#818CF8"></span> Work
+        </div>
+
+        <!-- Task 1: Expanded -->
+        <div class="task-card">
+          <div class="task-top">
+            <span class="drag-handle">⠿</span>
+            <div class="checkbox"></div>
+            <div class="task-info">
+              <div class="task-title">Implement auth flow</div>
+              <div class="task-meta">
+                <span class="priority-dot" style="background:#EF4444"></span>
+                <span class="task-timer-badge running">⏱ 32:15</span>
+                <span class="subtask-count">☐ 2/4</span>
+              </div>
+            </div>
+            <span class="expand-chevron">▾</span>
+          </div>
+          <div class="task-expanded">
+            <div class="task-description">OAuth2 with refresh tokens. Need to handle callback URL and token storage securely.</div>
+            <ul class="subtask-list">
+              <li class="subtask-item">
+                <div class="subtask-checkbox checked">✓</div>
+                <span class="subtask-text done">Set up OAuth provider</span>
+              </li>
+              <li class="subtask-item">
+                <div class="subtask-checkbox checked">✓</div>
+                <span class="subtask-text done">Create login endpoint</span>
+              </li>
+              <li class="subtask-item">
+                <div class="subtask-checkbox"></div>
+                <span class="subtask-text">Handle callback URL</span>
+              </li>
+              <li class="subtask-item">
+                <div class="subtask-checkbox"></div>
+                <span class="subtask-text">Token refresh logic</span>
+              </li>
+            </ul>
+            <div class="task-actions">
+              <button class="task-action-btn">📅 Due Mar 22</button>
+              <button class="task-action-btn">⏱ 45m</button>
+              <button class="task-action-btn delete">🗑 Delete</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Task 2 -->
+        <div class="task-card">
+          <div class="task-top">
+            <span class="drag-handle">⠿</span>
+            <div class="checkbox"></div>
+            <div class="task-info">
+              <div class="task-title">Write API documentation</div>
+              <div class="task-meta">
+                <span class="priority-dot" style="background:#FBBF24"></span>
+                <span class="task-timer-badge">⏱ 1h</span>
+                <span class="due-date">📅 Mar 21</span>
+              </div>
+            </div>
+            <span class="expand-chevron">▸</span>
+          </div>
+        </div>
+
+        <!-- Task 3 -->
+        <div class="task-card">
+          <div class="task-top">
+            <span class="drag-handle">⠿</span>
+            <div class="checkbox"></div>
+            <div class="task-info">
+              <div class="task-title">Review PR #142</div>
+              <div class="task-meta">
+                <span class="priority-dot" style="background:#22C55E"></span>
+              </div>
+            </div>
+            <span class="expand-chevron">▸</span>
+          </div>
+        </div>
+
+        <!-- Completed -->
+        <div class="completed-group">
+          <div class="task-card">
+            <div class="task-top">
+              <span class="drag-handle">⠿</span>
+              <div class="checkbox checked">✓</div>
+              <div class="task-info">
+                <div class="task-title completed">Set up CI pipeline</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Personal Category -->
+      <div class="category-group">
+        <div class="category-header">
+          <span class="cat-dot" style="background:#34D399"></span> Personal
+        </div>
+
+        <div class="task-card">
+          <div class="task-top">
+            <span class="drag-handle">⠿</span>
+            <div class="checkbox"></div>
+            <div class="task-info">
+              <div class="task-title">Grocery shopping</div>
+              <div class="task-meta">
+                <span class="priority-dot" style="background:#FBBF24"></span>
+                <span class="subtask-count">☐ 0/3</span>
+                <span class="due-date overdue">📅 Overdue</span>
+              </div>
+            </div>
+            <span class="expand-chevron">▸</span>
+          </div>
+        </div>
+
+        <div class="task-card">
+          <div class="task-top">
+            <span class="drag-handle">⠿</span>
+            <div class="checkbox"></div>
+            <div class="task-info">
+              <div class="task-title">Read chapter 5</div>
+              <div class="task-meta">
+                <span class="priority-dot" style="background:#22C55E"></span>
+                <span class="task-timer-badge">⏱ 30m</span>
+              </div>
+            </div>
+            <span class="expand-chevron">▸</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ADD TASK BAR -->
+    <div class="add-bar">
+      <input class="add-input" placeholder="Add a task..." />
+      <div class="add-extras">
+        <button class="add-extra-btn" title="Category">📁</button>
+        <button class="add-extra-btn" title="Priority">🔴</button>
+      </div>
+      <button class="add-submit">+</button>
+    </div>
+
+  </div>
+</div>
+
+</body>
+</html>
