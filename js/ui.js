@@ -14,6 +14,7 @@ import {
   getTaskRemaining,
 } from './timer.js';
 import { formatDuration } from './notifications.js';
+import { initDragAndDrop, setupCardDraggable } from './drag.js';
 
 // ── Module-level state ──
 let currentView = 'all';
@@ -47,6 +48,10 @@ export function initUI() {
   bindAddBar();
   bindTimerControls();
   bindThemeToggle();
+
+  // Initialize drag-and-drop on the task list container
+  const taskList = document.getElementById('task-list');
+  if (taskList) initDragAndDrop(taskList);
 
   // Initial render
   applyTheme(state.settings.theme);
@@ -107,7 +112,7 @@ export function renderTasks() {
     for (const cat of state.categories) {
       const tasks = getTasksByCategory(cat.id);
       if (tasks.length === 0) continue;
-      const group = renderGroup(cat.name, cat.color, tasks);
+      const group = renderGroup(cat.name, cat.color, tasks, cat.id);
       container.appendChild(group);
     }
     // Uncategorized tasks
@@ -118,17 +123,21 @@ export function renderTasks() {
         return a.order - b.order;
       });
     if (uncategorized.length > 0) {
-      const group = renderGroup('Uncategorized', '#888', uncategorized);
+      const group = renderGroup('Uncategorized', '#888', uncategorized, null);
       container.appendChild(group);
     }
   } else {
-    // Single category view — flat list
+    // Single category view — wrap in a group for drag-and-drop targeting
     const tasks = getTasksByCategory(currentView);
     const incomplete = tasks.filter(t => !t.completed);
     const completed = tasks.filter(t => t.completed);
 
+    const group = document.createElement('div');
+    group.className = 'group';
+    group.dataset.categoryId = currentView;
+
     for (const task of incomplete) {
-      container.appendChild(renderTaskCard(task));
+      group.appendChild(renderTaskCard(task));
     }
     if (completed.length > 0) {
       const fadedDiv = document.createElement('div');
@@ -136,8 +145,9 @@ export function renderTasks() {
       for (const task of completed) {
         fadedDiv.appendChild(renderTaskCard(task));
       }
-      container.appendChild(fadedDiv);
+      group.appendChild(fadedDiv);
     }
+    container.appendChild(group);
   }
 }
 
@@ -340,6 +350,9 @@ function renderTaskCard(task) {
   if (isExpanded) {
     card.appendChild(renderExpandedTask(task));
   }
+
+  // Make card draggable
+  setupCardDraggable(card);
 
   return card;
 }
@@ -727,9 +740,10 @@ function promptRename(catId) {
 
 // ── Internal: Group rendering ──
 
-function renderGroup(name, color, tasks) {
+function renderGroup(name, color, tasks, categoryId = null) {
   const group = document.createElement('div');
   group.className = 'group';
+  if (categoryId !== null) group.dataset.categoryId = categoryId;
 
   // Group label
   const label = document.createElement('div');

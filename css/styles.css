@@ -885,3 +885,9 @@ body {
   margin: 2px 0;
   pointer-events: none;
 }
+
+/* Dragging state */
+.card.dragging {
+  opacity: 0.4;
+  cursor: grabbing;
+}
