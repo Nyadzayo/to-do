@@ -27,6 +27,8 @@ let longPressTriggered = false;
 // ── Exported functions ──
 
 export function initUI() {
+  currentView = state.settings.defaultView || 'all';
+
   // Subscribe to store events
   on(EVENTS.TASKS_CHANGED, () => renderTasks());
   on(EVENTS.CATEGORIES_CHANGED, () => {
@@ -41,7 +43,19 @@ export function initUI() {
   // Initialize timers with renderTimer as tick callback
   initTimers(() => {
     renderTimer();
-    renderTasks(); // update task timer tags
+    // Only update task timer badges, not full re-render
+    document.querySelectorAll('.card[data-task-id]').forEach(card => {
+      const taskId = card.dataset.taskId;
+      const task = state.tasks.find(t => t.id === taskId);
+      if (!task?.timer) return;
+      const badge = card.querySelector('.timer-tag');
+      if (!badge) return;
+      const remaining = getTaskRemaining(taskId);
+      if (remaining > 0 && task.timer.endTime && !task.timer.paused) {
+        badge.className = 'timer-tag live';
+        badge.innerHTML = `<i class="icon-clock"></i> ${formatTime(remaining)}`;
+      }
+    });
   });
 
   // Bind DOM event listeners
@@ -105,6 +119,7 @@ export function renderCategories() {
 export function renderTasks() {
   const container = document.getElementById('task-list');
   if (!container) return;
+  const dropIndicator = container.querySelector('.drop-indicator');
   container.innerHTML = '';
 
   if (currentView === 'all') {
@@ -149,6 +164,8 @@ export function renderTasks() {
     }
     container.appendChild(group);
   }
+
+  if (dropIndicator) container.appendChild(dropIndicator);
 }
 
 export function renderTimer() {
@@ -321,7 +338,7 @@ function renderTaskCard(task) {
   if (isOverdue(task)) {
     const overdueTag = document.createElement('div');
     overdueTag.className = 'meta-tag overdue';
-    overdueTag.innerHTML = '<i class="icon-alert-circle"></i> Overdue';
+    overdueTag.innerHTML = '<i class="icon-circle-alert"></i> Overdue';
     tags.appendChild(overdueTag);
   }
 
@@ -506,6 +523,36 @@ function renderSubtasks(task) {
     const label = document.createElement('span');
     label.className = 'sub-label' + (sub.completed ? ' done' : '');
     label.textContent = sub.title;
+    label.addEventListener('dblclick', () => {
+      label.contentEditable = 'true';
+      label.focus();
+      const range = document.createRange();
+      range.selectNodeContents(label);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+
+      const saveLabel = () => {
+        label.contentEditable = 'false';
+        const newTitle = label.textContent.trim();
+        if (newTitle && newTitle !== sub.title) {
+          updateSubtask(task.id, sub.id, { title: newTitle });
+        } else {
+          label.textContent = sub.title;
+        }
+      };
+      label.addEventListener('blur', saveLabel, { once: true });
+      label.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          label.blur();
+        }
+        if (e.key === 'Escape') {
+          label.textContent = sub.title;
+          label.contentEditable = 'false';
+        }
+      });
+    });
 
     const delBtn = document.createElement('button');
     delBtn.style.cssText = 'background:none;border:none;color:var(--text-tertiary);cursor:pointer;padding:2px;font-size:12px;margin-left:auto;';
@@ -617,7 +664,7 @@ function showContextMenu(e, catId) {
   menu.style.top = `${e.clientY}px`;
 
   // Rename
-  const renameItem = createMenuItem('icon-edit', 'Rename');
+  const renameItem = createMenuItem('icon-pencil', 'Rename');
   renameItem.addEventListener('click', () => {
     dismissContextMenu();
     promptRename(catId);
@@ -818,6 +865,10 @@ function bindAddBar() {
 }
 
 function toggleCategoryDropdown(btn) {
+  // Dismiss any open priority dropdown
+  const existingPriority = document.querySelector('.priority-dropdown');
+  if (existingPriority) existingPriority.remove();
+
   // Remove existing dropdown
   const existing = document.querySelector('.add-dropdown');
   if (existing) { existing.remove(); return; }
@@ -869,6 +920,10 @@ function toggleCategoryDropdown(btn) {
 }
 
 function togglePriorityDropdown(btn) {
+  // Dismiss any open category dropdown
+  const existingCategory = document.querySelector('.add-dropdown');
+  if (existingCategory) existingCategory.remove();
+
   // Remove existing dropdown
   const existing = document.querySelector('.priority-dropdown');
   if (existing) { existing.remove(); return; }

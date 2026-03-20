@@ -206,6 +206,10 @@ body {
   animation: pulse-bar 1.5s ease-in-out infinite;
 }
 
+.timer-display.danger {
+  color: var(--warn);
+}
+
 .timer-actions {
   display: flex;
   gap: 8px;
