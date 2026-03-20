@@ -1,0 +1,887 @@
+/* ============================================================
+   TaskFlow — Component Styles
+   All values reference CSS custom properties from theme.css
+   ============================================================ */
+
+/* ── Reset ── */
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Animations ── */
+@keyframes pulse-bar {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.5; }
+}
+
+@keyframes glow {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.7; }
+}
+
+/* ============================================================
+   HEADER
+   ============================================================ */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  position: relative;
+  flex-shrink: 0;
+}
+
+.header::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: var(--noise);
+  background-size: 128px;
+  pointer-events: none;
+  border-radius: inherit;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  position: relative;
+  z-index: 1;
+}
+
+.logo {
+  width: 28px;
+  height: 28px;
+  background: var(--accent-solid);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 14px;
+  position: relative;
+  box-shadow: var(--logo-shadow);
+}
+
+.app-name {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+  z-index: 1;
+}
+
+.time-chip {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--text-secondary);
+  font-weight: 500;
+  background: var(--bg);
+  padding: 5px 10px;
+  border-radius: 8px;
+  letter-spacing: 0.5px;
+  border: 1px solid var(--border);
+}
+
+.icon-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+/* ============================================================
+   TIMER SECTION
+   ============================================================ */
+.timer-section {
+  padding: 20px 16px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  position: relative;
+  flex-shrink: 0;
+}
+
+.timer-section::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: var(--noise);
+  background-size: 128px;
+  pointer-events: none;
+}
+
+.timer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  position: relative;
+  z-index: 1;
+}
+
+.timer-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--text-tertiary);
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.timer-label i {
+  font-size: 12px;
+  color: var(--accent-text);
+}
+
+.timer-display {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 38px;
+  font-weight: 700;
+  text-align: center;
+  letter-spacing: 2px;
+  margin-bottom: 14px;
+  line-height: 1;
+  position: relative;
+  z-index: 1;
+}
+
+.timer-track {
+  width: 100%;
+  height: 3px;
+  background: var(--border);
+  border-radius: 3px;
+  margin-bottom: 16px;
+  overflow: hidden;
+  position: relative;
+  z-index: 1;
+}
+
+.timer-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.3s;
+}
+
+.timer-fill.normal {
+  background: var(--accent-solid);
+}
+
+.timer-fill.danger {
+  background: var(--warn);
+  animation: pulse-bar 1.5s ease-in-out infinite;
+}
+
+.timer-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  position: relative;
+  z-index: 1;
+}
+
+.btn {
+  padding: 7px 18px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-raised);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  letter-spacing: -0.2px;
+}
+
+.btn i {
+  font-size: 12px;
+}
+
+.btn.primary {
+  background: var(--accent-solid);
+  color: white;
+  border-color: transparent;
+  box-shadow: var(--btn-primary-shadow);
+}
+
+.btn.warn-primary {
+  background: var(--warn);
+  color: white;
+  border-color: transparent;
+}
+
+.presets {
+  display: flex;
+  gap: 4px;
+  margin-top: 12px;
+  justify-content: center;
+  position: relative;
+  z-index: 1;
+}
+
+.preset {
+  padding: 4px 12px;
+  border-radius: 6px;
+  background: var(--accent-bg);
+  color: var(--accent-text);
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid var(--accent-border);
+  cursor: pointer;
+  font-family: 'JetBrains Mono', monospace;
+  letter-spacing: 0.5px;
+}
+
+/* ============================================================
+   CATEGORY TABS
+   ============================================================ */
+.tabs {
+  display: flex;
+  gap: 2px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+  background: var(--surface);
+  flex-shrink: 0;
+}
+
+.tab {
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  color: var(--text-secondary);
+  background: transparent;
+  border: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: inherit;
+  letter-spacing: -0.1px;
+}
+
+.tab.active {
+  background: var(--accent-bg);
+  color: var(--accent-text);
+  font-weight: 700;
+  border: 1px solid var(--accent-border);
+}
+
+.tab:not(.active) {
+  border: 1px solid transparent;
+}
+
+.badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.tab:not(.active) .badge {
+  background: var(--border);
+  color: var(--text-tertiary);
+}
+
+.tab.active .badge {
+  background: var(--accent-solid);
+  color: white;
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.tab-add {
+  color: var(--text-tertiary);
+  padding: 6px 8px;
+  cursor: pointer;
+  border: 1px solid transparent;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+/* ============================================================
+   TASK LIST
+   ============================================================ */
+.tasks {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px 12px;
+  background: var(--bg);
+  position: relative;
+}
+
+.tasks::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: var(--noise);
+  background-size: 128px;
+  pointer-events: none;
+}
+
+/* ── Group headers ── */
+.group {
+  margin-bottom: 16px;
+  position: relative;
+  z-index: 1;
+}
+
+.group-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--text-tertiary);
+  font-weight: 700;
+  padding: 6px 4px 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.group-label .dot {
+  width: 5px;
+  height: 5px;
+}
+
+.group-label span {
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* ============================================================
+   TASK CARD
+   ============================================================ */
+.card {
+  background: var(--surface);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 5px;
+  box-shadow: var(--shadow-card);
+  cursor: grab;
+  transition: box-shadow 0.2s ease;
+}
+
+.card:hover {
+  box-shadow: var(--shadow-card-hover);
+}
+
+.card.expanded {
+  border-left: none;
+}
+
+.card-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Drag handle */
+.grip {
+  color: var(--text-tertiary);
+  font-size: 13px;
+  cursor: grab;
+  opacity: 0.4;
+  transition: opacity 0.15s;
+}
+
+.card:hover .grip {
+  opacity: 0.7;
+}
+
+/* Checkbox */
+.check {
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  border: 1.5px solid var(--check-border);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.check:hover {
+  border-color: var(--accent-solid);
+}
+
+.check.on {
+  background: var(--check-fill);
+  border-color: var(--check-fill);
+  color: var(--surface);
+  font-size: 10px;
+}
+
+/* Card body */
+.card-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.card-title {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.2px;
+}
+
+.card-title.done {
+  text-decoration: line-through;
+  color: var(--done-text);
+  font-weight: 500;
+}
+
+/* Tags container */
+.tags {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 5px;
+  flex-wrap: wrap;
+}
+
+/* Priority tags */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 5px;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  border: 1px solid;
+}
+
+.tag i {
+  font-size: 9px;
+}
+
+.tag.high {
+  color: var(--high);
+  background: var(--high-bg);
+  border-color: var(--high-border);
+}
+
+.tag.med {
+  color: var(--med);
+  background: var(--med-bg);
+  border-color: var(--med-border);
+}
+
+.tag.low {
+  color: var(--low);
+  background: var(--low-bg);
+  border-color: var(--low-border);
+}
+
+/* Timer tag */
+.timer-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  letter-spacing: 0.3px;
+  border: 1px solid;
+}
+
+.timer-tag i {
+  font-size: 10px;
+}
+
+.timer-tag.idle {
+  color: var(--text-secondary);
+  background: var(--bg);
+  border-color: var(--border);
+}
+
+.timer-tag.live {
+  color: var(--accent-text);
+  background: var(--accent-bg);
+  border-color: var(--accent-border);
+  animation: glow 2s ease-in-out infinite;
+}
+
+/* Meta tags */
+.meta-tag {
+  font-size: 10px;
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-weight: 500;
+}
+
+.meta-tag i {
+  font-size: 11px;
+}
+
+.meta-tag.overdue {
+  color: var(--high);
+  font-weight: 700;
+}
+
+/* Expand chevron */
+.expand-icon {
+  color: var(--text-tertiary);
+  cursor: pointer;
+  padding: 4px;
+  font-size: 13px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  transition: color 0.15s;
+}
+
+.expand-icon:hover {
+  color: var(--text-secondary);
+}
+
+/* ============================================================
+   EXPANDED CARD DETAIL
+   ============================================================ */
+.card-detail {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.description {
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.65;
+  margin-bottom: 12px;
+  padding: 8px 10px;
+  background: var(--bg);
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  letter-spacing: -0.1px;
+}
+
+/* Subtasks */
+.subs {
+  list-style: none;
+  margin-bottom: 12px;
+}
+
+.sub {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 2px;
+  font-size: 12px;
+  letter-spacing: -0.1px;
+}
+
+.sub-box {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  border: 1.5px solid var(--check-border);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 8px;
+}
+
+.sub-box.on {
+  background: var(--check-fill);
+  border-color: var(--check-fill);
+  color: var(--surface);
+}
+
+.sub-label.done {
+  text-decoration: line-through;
+  color: var(--done-text);
+}
+
+/* Card action buttons */
+.card-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.act {
+  padding: 5px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface-raised);
+  color: var(--text-secondary);
+  font-size: 11px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: inherit;
+  font-weight: 600;
+  letter-spacing: -0.1px;
+}
+
+.act i {
+  font-size: 11px;
+}
+
+.act.del {
+  color: var(--high);
+  border-color: var(--high-border);
+  background: var(--high-bg);
+}
+
+/* ============================================================
+   COMPLETED / FADED GROUP
+   ============================================================ */
+.faded {
+  opacity: 0.35;
+  margin-top: 4px;
+  transition: opacity 0.2s;
+}
+
+.faded:hover {
+  opacity: 0.6;
+}
+
+.faded .card {
+  box-shadow: none;
+}
+
+/* ============================================================
+   ADD TASK BAR
+   ============================================================ */
+.add-bar {
+  padding: 12px 14px;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.add-bar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: var(--noise);
+  background-size: 128px;
+  pointer-events: none;
+}
+
+.add-input {
+  flex: 1;
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--input-bg);
+  color: var(--text);
+  font-size: 13px;
+  outline: none;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 500;
+  letter-spacing: -0.2px;
+  position: relative;
+  z-index: 1;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.add-input::placeholder {
+  color: var(--text-tertiary);
+}
+
+.add-input:focus {
+  border-color: var(--accent-solid);
+  box-shadow: 0 0 0 3px var(--accent-bg);
+}
+
+.add-extras {
+  display: flex;
+  gap: 4px;
+  position: relative;
+  z-index: 1;
+}
+
+.add-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-raised);
+  color: var(--text-tertiary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  transition: all 0.15s;
+}
+
+.add-btn:hover {
+  color: var(--text-secondary);
+  border-color: var(--text-tertiary);
+}
+
+.add-submit {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: none;
+  background: var(--accent-solid);
+  color: white;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  position: relative;
+  z-index: 1;
+  box-shadow: var(--add-submit-shadow);
+}
+
+/* ============================================================
+   SETTINGS POPOVER
+   ============================================================ */
+.settings-popover {
+  position: absolute;
+  bottom: 100%;
+  right: 0;
+  margin-bottom: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+  z-index: 100;
+  min-width: 220px;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.setting-row + .setting-row {
+  border-top: 1px solid var(--border-subtle);
+}
+
+/* ============================================================
+   CONTEXT MENU
+   ============================================================ */
+.context-menu {
+  position: fixed;
+  z-index: 200;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 4px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+  min-width: 160px;
+}
+
+.context-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text);
+  cursor: pointer;
+  border: none;
+  background: none;
+  width: 100%;
+  font-family: inherit;
+  transition: background 0.1s;
+}
+
+.context-menu-item:hover {
+  background: var(--hover);
+}
+
+.context-menu-item i {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.context-menu-item.danger {
+  color: var(--high);
+}
+
+.context-menu-item.danger i {
+  color: var(--high);
+}
+
+/* ============================================================
+   DROP INDICATOR (drag-and-drop)
+   ============================================================ */
+.drop-indicator {
+  height: 2px;
+  background: var(--accent-solid);
+  border-radius: 2px;
+  margin: 2px 0;
+  pointer-events: none;
+}
