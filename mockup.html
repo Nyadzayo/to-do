@@ -4,83 +4,142 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>TaskFlow — Side Panel Mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lucide-static@0.460.0/font/lucide.min.css">
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 
   body {
     display: flex;
-    gap: 40px;
+    gap: 56px;
     justify-content: center;
     align-items: flex-start;
-    padding: 40px;
-    background: #E5E5E5;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    padding: 56px 40px;
+    background: #44403C;
+    background-image:
+      radial-gradient(ellipse at 30% 20%, rgba(234,88,12,0.08) 0%, transparent 50%),
+      radial-gradient(ellipse at 70% 80%, rgba(120,113,108,0.12) 0%, transparent 50%);
+    font-family: 'Plus Jakarta Sans', sans-serif;
     min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
+
+  .column { display: flex; flex-direction: column; align-items: center; }
 
   .label-tag {
-    text-align: center;
-    font-size: 14px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
     font-weight: 600;
-    margin-bottom: 12px;
-    letter-spacing: 0.5px;
+    margin-bottom: 16px;
+    letter-spacing: 2px;
     text-transform: uppercase;
+    color: #A8A29E;
+    background: rgba(28,25,23,0.5);
+    padding: 6px 16px;
+    border-radius: 100px;
+    backdrop-filter: blur(8px);
   }
 
-  /* ── PANEL FRAME ── */
+  /* ── PANEL ── */
   .panel {
-    width: 360px;
-    min-height: 700px;
-    border-radius: 12px;
+    width: 376px;
+    min-height: 760px;
+    border-radius: 16px;
     overflow: hidden;
-    box-shadow: 0 8px 32px rgba(0,0,0,0.12), 0 2px 8px rgba(0,0,0,0.08);
     display: flex;
     flex-direction: column;
     position: relative;
   }
+  .light.panel {
+    box-shadow:
+      0 0 0 1px rgba(0,0,0,0.04),
+      0 24px 48px -12px rgba(0,0,0,0.18),
+      0 8px 16px -4px rgba(0,0,0,0.06);
+  }
+  .dark.panel {
+    box-shadow:
+      0 0 0 1px rgba(255,255,255,0.06),
+      0 24px 48px -12px rgba(0,0,0,0.6),
+      0 8px 16px -4px rgba(0,0,0,0.3);
+  }
 
-  /* ── LIGHT THEME ── */
+  /* ── LIGHT ── */
   .light {
-    --bg: #FAFAFA;
+    --bg: #F5F5F4;
     --surface: #FFFFFF;
-    --text: #1A1A1A;
-    --text-secondary: #6B7280;
-    --border: #E5E7EB;
-    --accent: #4F46E5;
-    --accent-light: #EEF2FF;
-    --priority-high: #DC2626;
-    --priority-med: #F59E0B;
-    --priority-low: #16A34A;
-    --timer-warn: #DC2626;
-    --shadow: 0 1px 3px rgba(0,0,0,0.08);
-    --category-work: #4F46E5;
-    --category-personal: #059669;
-    --checkbox-bg: #E5E7EB;
-    --completed-text: #9CA3AF;
-    --hover: #F3F4F6;
+    --surface-raised: #FFFFFF;
+    --text: #1C1917;
+    --text-secondary: #78716C;
+    --text-tertiary: #A8A29E;
+    --border: #E7E5E4;
+    --border-subtle: #F5F5F4;
+    --accent: #EA580C;
+    --accent-text: #EA580C;
+    --accent-bg: #FFF7ED;
+    --accent-border: #FDBA74;
+    --accent-solid: #EA580C;
+    --high: #DC2626;
+    --high-bg: #FEF2F2;
+    --high-border: #FECACA;
+    --med: #B45309;
+    --med-bg: #FFFBEB;
+    --med-border: #FDE68A;
+    --low: #047857;
+    --low-bg: #ECFDF5;
+    --low-border: #A7F3D0;
+    --warn: #DC2626;
+    --warn-bg: #FEF2F2;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-card: 0 1px 3px rgba(0,0,0,0.04), 0 0 0 1px rgba(0,0,0,0.03);
+    --shadow-card-hover: 0 4px 12px rgba(0,0,0,0.06), 0 0 0 1px rgba(234,88,12,0.12);
+    --check-border: #D6D3D1;
+    --check-fill: #1C1917;
+    --done-text: #A8A29E;
+    --hover: rgba(0,0,0,0.02);
+    --input-bg: #FAFAF9;
+    --noise: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
     background: var(--bg);
     color: var(--text);
   }
 
-  /* ── DARK THEME ── */
+  /* ── DARK ── */
   .dark {
-    --bg: #0F0F0F;
-    --surface: #1A1A1A;
-    --text: #E5E5E5;
-    --text-secondary: #9CA3AF;
-    --border: #2A2A2A;
-    --accent: #6366F1;
-    --accent-light: #1E1B4B;
-    --priority-high: #EF4444;
-    --priority-med: #FBBF24;
-    --priority-low: #22C55E;
-    --timer-warn: #EF4444;
-    --shadow: 0 1px 3px rgba(0,0,0,0.3);
-    --category-work: #818CF8;
-    --category-personal: #34D399;
-    --checkbox-bg: #2A2A2A;
-    --completed-text: #4B5563;
-    --hover: #222222;
+    --bg: #0C0A09;
+    --surface: #1C1917;
+    --surface-raised: #211F1D;
+    --text: #F5F5F4;
+    --text-secondary: #A8A29E;
+    --text-tertiary: #57534E;
+    --border: #292524;
+    --border-subtle: #1C1917;
+    --accent: #FB923C;
+    --accent-text: #FB923C;
+    --accent-bg: rgba(251,146,60,0.08);
+    --accent-border: rgba(251,146,60,0.2);
+    --accent-solid: #FB923C;
+    --high: #F87171;
+    --high-bg: rgba(248,113,113,0.08);
+    --high-border: rgba(248,113,113,0.15);
+    --med: #FBBF24;
+    --med-bg: rgba(251,191,36,0.08);
+    --med-border: rgba(251,191,36,0.15);
+    --low: #34D399;
+    --low-bg: rgba(52,211,153,0.08);
+    --low-border: rgba(52,211,153,0.15);
+    --warn: #F87171;
+    --warn-bg: rgba(248,113,113,0.08);
+    --shadow-sm: none;
+    --shadow-card: 0 0 0 1px rgba(255,255,255,0.04);
+    --shadow-card-hover: 0 0 0 1px var(--accent-border), 0 4px 16px rgba(0,0,0,0.3);
+    --check-border: #44403C;
+    --check-fill: #F5F5F4;
+    --done-text: #57534E;
+    --hover: rgba(255,255,255,0.02);
+    --input-bg: #141211;
+    --noise: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
     background: var(--bg);
     color: var(--text);
   }
@@ -91,148 +150,214 @@
     align-items: center;
     justify-content: space-between;
     padding: 14px 16px;
-    border-bottom: 1px solid var(--border);
     background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    position: relative;
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: var(--noise);
+    background-size: 128px;
+    pointer-events: none;
+    border-radius: inherit;
   }
   .header-left {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
+    position: relative;
+    z-index: 1;
   }
   .logo {
-    width: 22px;
-    height: 22px;
-    background: var(--accent);
-    border-radius: 6px;
+    width: 28px;
+    height: 28px;
+    background: var(--accent-solid);
+    border-radius: 8px;
     display: flex;
     align-items: center;
     justify-content: center;
     color: white;
-    font-size: 12px;
-    font-weight: 700;
+    font-size: 14px;
+    position: relative;
+  }
+  .light .logo {
+    box-shadow: 0 2px 8px rgba(234,88,12,0.25), inset 0 1px 0 rgba(255,255,255,0.15);
+  }
+  .dark .logo {
+    box-shadow: 0 2px 8px rgba(251,146,60,0.2), inset 0 1px 0 rgba(255,255,255,0.1);
   }
   .app-name {
     font-size: 15px;
-    font-weight: 700;
-    letter-spacing: -0.3px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
   }
   .header-right {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 8px;
+    position: relative;
+    z-index: 1;
   }
-  .current-time {
-    font-family: 'SF Mono', 'Cascadia Code', 'Consolas', monospace;
-    font-size: 13px;
+  .time-chip {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
     color: var(--text-secondary);
+    font-weight: 500;
+    background: var(--bg);
+    padding: 5px 10px;
+    border-radius: 8px;
+    letter-spacing: 0.5px;
+    border: 1px solid var(--border);
   }
-  .theme-btn {
-    width: 28px;
-    height: 28px;
-    border-radius: 6px;
+  .icon-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
     border: 1px solid var(--border);
     background: var(--surface);
     color: var(--text-secondary);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 14px;
     cursor: pointer;
+    font-size: 14px;
   }
 
-  /* ── GLOBAL TIMER ── */
+  /* ── TIMER ── */
   .timer-section {
-    padding: 16px;
+    padding: 20px 16px;
     background: var(--surface);
     border-bottom: 1px solid var(--border);
+    position: relative;
+  }
+  .timer-section::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: var(--noise);
+    background-size: 128px;
+    pointer-events: none;
+  }
+  .timer-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    position: relative;
+    z-index: 1;
   }
   .timer-label {
-    font-size: 11px;
+    font-size: 10px;
     text-transform: uppercase;
-    letter-spacing: 0.8px;
-    color: var(--text-secondary);
-    font-weight: 600;
-    margin-bottom: 8px;
+    letter-spacing: 1.5px;
+    color: var(--text-tertiary);
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 6px;
   }
+  .timer-label i { font-size: 12px; color: var(--accent-text); }
   .timer-display {
-    font-family: 'SF Mono', 'Cascadia Code', 'Consolas', monospace;
-    font-size: 32px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 38px;
     font-weight: 700;
     text-align: center;
     letter-spacing: 2px;
-    margin-bottom: 10px;
+    margin-bottom: 14px;
+    line-height: 1;
+    position: relative;
+    z-index: 1;
   }
-  .timer-progress {
+  .timer-track {
     width: 100%;
-    height: 4px;
-    background: var(--checkbox-bg);
-    border-radius: 2px;
-    margin-bottom: 12px;
+    height: 3px;
+    background: var(--border);
+    border-radius: 3px;
+    margin-bottom: 16px;
     overflow: hidden;
+    position: relative;
+    z-index: 1;
   }
-  .timer-progress-fill {
+  .timer-fill {
     height: 100%;
-    width: 62%;
-    background: var(--accent);
-    border-radius: 2px;
+    border-radius: 3px;
     transition: width 0.3s;
   }
-  .timer-progress-fill.warn {
-    background: var(--timer-warn);
-    animation: pulse 1.5s ease-in-out infinite;
+  .timer-fill.normal { background: var(--accent-solid); }
+  .timer-fill.danger {
+    background: var(--warn);
+    animation: pulse-bar 1.5s ease-in-out infinite;
   }
-  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.5; } }
-  .timer-controls {
+  @keyframes pulse-bar { 0%,100% { opacity: 1; } 50% { opacity: 0.5; } }
+  .timer-actions {
     display: flex;
     gap: 8px;
     justify-content: center;
+    position: relative;
+    z-index: 1;
   }
-  .timer-btn {
-    padding: 5px 14px;
-    border-radius: 6px;
+  .btn {
+    padding: 7px 18px;
+    border-radius: 8px;
     border: 1px solid var(--border);
-    background: var(--surface);
+    background: var(--surface-raised);
     color: var(--text);
     font-size: 12px;
-    font-weight: 500;
+    font-weight: 600;
     cursor: pointer;
     display: flex;
     align-items: center;
-    gap: 4px;
-  }
-  .timer-btn.active {
-    background: var(--accent);
-    color: white;
-    border-color: var(--accent);
-  }
-  .quick-times {
-    display: flex;
     gap: 6px;
-    margin-top: 10px;
-    justify-content: center;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    letter-spacing: -0.2px;
   }
-  .quick-time {
-    padding: 3px 10px;
-    border-radius: 12px;
-    background: var(--accent-light);
-    color: var(--accent);
+  .btn i { font-size: 12px; }
+  .btn.primary {
+    background: var(--accent-solid);
+    color: white;
+    border-color: transparent;
+  }
+  .light .btn.primary { box-shadow: 0 1px 4px rgba(234,88,12,0.2); }
+  .dark .btn.primary { box-shadow: 0 1px 4px rgba(251,146,60,0.15); }
+  .btn.warn-primary {
+    background: var(--warn);
+    color: white;
+    border-color: transparent;
+  }
+  .presets {
+    display: flex;
+    gap: 4px;
+    margin-top: 12px;
+    justify-content: center;
+    position: relative;
+    z-index: 1;
+  }
+  .preset {
+    padding: 4px 12px;
+    border-radius: 6px;
+    background: var(--accent-bg);
+    color: var(--accent-text);
     font-size: 11px;
     font-weight: 600;
-    border: none;
+    border: 1px solid var(--accent-border);
     cursor: pointer;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.5px;
   }
 
-  /* ── CATEGORY TABS ── */
-  .category-tabs {
+  /* ── TABS ── */
+  .tabs {
     display: flex;
-    gap: 4px;
-    padding: 10px 16px;
+    gap: 2px;
+    padding: 8px 12px;
     border-bottom: 1px solid var(--border);
     overflow-x: auto;
     background: var(--surface);
   }
-  .cat-tab {
-    padding: 5px 12px;
+  .tab {
+    padding: 6px 12px;
     border-radius: 8px;
     font-size: 12px;
     font-weight: 500;
@@ -244,93 +369,117 @@
     display: flex;
     align-items: center;
     gap: 6px;
+    font-family: inherit;
+    letter-spacing: -0.1px;
   }
-  .cat-tab.active {
-    background: var(--accent-light);
-    color: var(--accent);
-    font-weight: 600;
+  .tab.active {
+    background: var(--accent-bg);
+    color: var(--accent-text);
+    font-weight: 700;
+    border: 1px solid var(--accent-border);
   }
-  .cat-badge {
-    background: var(--checkbox-bg);
-    color: var(--text-secondary);
-    font-size: 10px;
-    padding: 1px 6px;
-    border-radius: 10px;
-    font-weight: 600;
+  .tab:not(.active) { border: 1px solid transparent; }
+  .badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    padding: 2px 6px;
+    border-radius: 6px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
   }
-  .cat-tab.active .cat-badge {
-    background: var(--accent);
+  .tab:not(.active) .badge {
+    background: var(--border);
+    color: var(--text-tertiary);
+  }
+  .tab.active .badge {
+    background: var(--accent-solid);
     color: white;
   }
-  .cat-dot {
-    width: 8px;
-    height: 8px;
+  .dot {
+    width: 7px;
+    height: 7px;
     border-radius: 50%;
+    flex-shrink: 0;
   }
-  .cat-add {
-    color: var(--text-secondary);
-    font-size: 16px;
-    padding: 5px 8px;
+  .tab-add {
+    color: var(--text-tertiary);
+    padding: 6px 8px;
     cursor: pointer;
-    border: none;
+    border: 1px solid transparent;
     background: transparent;
+    display: flex;
+    align-items: center;
+    border-radius: 8px;
+    font-size: 14px;
   }
 
-  /* ── TASK LIST ── */
-  .task-list {
+  /* ── TASKS ── */
+  .tasks {
     flex: 1;
     overflow-y: auto;
-    padding: 8px 12px;
+    padding: 10px 12px;
+    background: var(--bg);
+    position: relative;
   }
-  .category-group {
-    margin-bottom: 12px;
+  .tasks::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: var(--noise);
+    background-size: 128px;
+    pointer-events: none;
   }
-  .category-header {
-    font-size: 11px;
+  .group { margin-bottom: 16px; position: relative; z-index: 1; }
+  .group-label {
+    font-size: 10px;
     text-transform: uppercase;
-    letter-spacing: 0.8px;
-    color: var(--text-secondary);
-    font-weight: 600;
-    padding: 8px 4px 6px;
+    letter-spacing: 1.5px;
+    color: var(--text-tertiary);
+    font-weight: 700;
+    padding: 6px 4px 8px;
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
   }
-  .category-header .cat-dot {
-    width: 6px;
-    height: 6px;
+  .group-label .dot { width: 5px; height: 5px; }
+  .group-label span {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
   }
 
-  /* ── TASK CARD ── */
-  .task-card {
+  /* ── CARD ── */
+  .card {
     background: var(--surface);
-    border: 1px solid var(--border);
     border-radius: 10px;
     padding: 10px 12px;
-    margin-bottom: 6px;
-    box-shadow: var(--shadow);
+    margin-bottom: 5px;
+    box-shadow: var(--shadow-card);
     cursor: grab;
-    transition: background 0.15s;
+    transition: box-shadow 0.2s ease;
   }
-  .task-card:hover {
-    background: var(--hover);
+  .card:hover { box-shadow: var(--shadow-card-hover); }
+  .card.expanded {
+    border-left: none;
   }
-  .task-top {
+  .card-top {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
   }
-  .drag-handle {
-    color: var(--border);
-    font-size: 14px;
+  .grip {
+    color: var(--text-tertiary);
+    font-size: 13px;
     cursor: grab;
-    user-select: none;
+    opacity: 0.4;
+    transition: opacity 0.15s;
   }
-  .checkbox {
-    width: 18px;
-    height: 18px;
-    border-radius: 5px;
-    border: 2px solid var(--checkbox-bg);
+  .card:hover .grip { opacity: 0.7; }
+  .check {
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
+    border: 1.5px solid var(--check-border);
     flex-shrink: 0;
     display: flex;
     align-items: center;
@@ -338,594 +487,597 @@
     cursor: pointer;
     transition: all 0.15s;
   }
-  .checkbox.checked {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: white;
-    font-size: 11px;
+  .check:hover { border-color: var(--accent-solid); }
+  .check.on {
+    background: var(--check-fill);
+    border-color: var(--check-fill);
+    color: var(--surface);
+    font-size: 10px;
   }
-  .task-info {
-    flex: 1;
-    min-width: 0;
-  }
-  .task-title {
+  .card-body { flex: 1; min-width: 0; }
+  .card-title {
     font-size: 13px;
-    font-weight: 500;
-    line-height: 1.3;
-  }
-  .task-title.completed {
-    text-decoration: line-through;
-    color: var(--completed-text);
-  }
-  .task-meta {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-top: 3px;
-  }
-  .priority-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    flex-shrink: 0;
-  }
-  .task-timer-badge {
-    font-family: 'SF Mono', 'Cascadia Code', 'Consolas', monospace;
-    font-size: 10px;
-    padding: 2px 6px;
-    border-radius: 4px;
-    background: var(--accent-light);
-    color: var(--accent);
     font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.2px;
   }
-  .task-timer-badge.running {
-    background: var(--accent);
-    color: white;
-    animation: pulse 2s ease-in-out infinite;
+  .card-title.done {
+    text-decoration: line-through;
+    color: var(--done-text);
+    font-weight: 500;
   }
-  .subtask-count {
-    font-size: 10px;
-    color: var(--text-secondary);
+  .tags {
     display: flex;
     align-items: center;
-    gap: 3px;
-  }
-  .expand-chevron {
-    color: var(--text-secondary);
-    font-size: 12px;
-    cursor: pointer;
-    padding: 2px;
+    gap: 6px;
+    margin-top: 5px;
+    flex-wrap: wrap;
   }
 
-  /* ── EXPANDED TASK ── */
-  .task-expanded {
+  /* Tags */
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 5px;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+    border: 1px solid;
+  }
+  .tag i { font-size: 9px; }
+  .tag.high { color: var(--high); background: var(--high-bg); border-color: var(--high-border); }
+  .tag.med { color: var(--med); background: var(--med-bg); border-color: var(--med-border); }
+  .tag.low { color: var(--low); background: var(--low-bg); border-color: var(--low-border); }
+
+  .timer-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 5px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    letter-spacing: 0.3px;
+    border: 1px solid;
+  }
+  .timer-tag i { font-size: 10px; }
+  .timer-tag.idle {
+    color: var(--text-secondary);
+    background: var(--bg);
+    border-color: var(--border);
+  }
+  .timer-tag.live {
+    color: var(--accent-text);
+    background: var(--accent-bg);
+    border-color: var(--accent-border);
+    animation: glow 2s ease-in-out infinite;
+  }
+  @keyframes glow { 0%,100% { opacity: 1; } 50% { opacity: 0.7; } }
+
+  .meta-tag {
+    font-size: 10px;
+    color: var(--text-secondary);
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-weight: 500;
+  }
+  .meta-tag i { font-size: 11px; }
+  .meta-tag.overdue {
+    color: var(--high);
+    font-weight: 700;
+  }
+
+  .expand-icon {
+    color: var(--text-tertiary);
+    cursor: pointer;
+    padding: 4px;
+    font-size: 13px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    transition: color 0.15s;
+  }
+  .expand-icon:hover { color: var(--text-secondary); }
+
+  /* ── EXPANDED ── */
+  .card-detail {
     margin-top: 10px;
     padding-top: 10px;
-    border-top: 1px solid var(--border);
+    border-top: 1px solid var(--border-subtle);
   }
-  .task-description {
+  .description {
     font-size: 12px;
     color: var(--text-secondary);
-    line-height: 1.5;
-    margin-bottom: 10px;
-    padding: 6px 8px;
+    line-height: 1.65;
+    margin-bottom: 12px;
+    padding: 8px 10px;
     background: var(--bg);
-    border-radius: 6px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    letter-spacing: -0.1px;
   }
-  .subtask-list {
-    list-style: none;
-    margin-bottom: 10px;
-  }
-  .subtask-item {
+  .subs { list-style: none; margin-bottom: 12px; }
+  .sub {
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 4px 0;
+    padding: 5px 2px;
     font-size: 12px;
+    letter-spacing: -0.1px;
   }
-  .subtask-checkbox {
+  .sub-box {
     width: 14px;
     height: 14px;
     border-radius: 4px;
-    border: 1.5px solid var(--checkbox-bg);
+    border: 1.5px solid var(--check-border);
     flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 9px;
+    cursor: pointer;
+    font-size: 8px;
   }
-  .subtask-checkbox.checked {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: white;
+  .sub-box.on {
+    background: var(--check-fill);
+    border-color: var(--check-fill);
+    color: var(--surface);
   }
-  .subtask-text.done {
+  .sub-label.done {
     text-decoration: line-through;
-    color: var(--completed-text);
+    color: var(--done-text);
   }
-  .task-actions {
+  .card-actions {
     display: flex;
     gap: 6px;
+    flex-wrap: wrap;
   }
-  .task-action-btn {
-    padding: 4px 10px;
-    border-radius: 5px;
+  .act {
+    padding: 5px 10px;
+    border-radius: 6px;
     border: 1px solid var(--border);
-    background: var(--surface);
+    background: var(--surface-raised);
     color: var(--text-secondary);
     font-size: 11px;
     cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-family: inherit;
+    font-weight: 600;
+    letter-spacing: -0.1px;
   }
-  .task-action-btn.delete {
-    color: var(--priority-high);
-    border-color: var(--priority-high);
+  .act i { font-size: 11px; }
+  .act.del {
+    color: var(--high);
+    border-color: var(--high-border);
+    background: var(--high-bg);
   }
 
-  /* ── COMPLETED GROUP ── */
-  .completed-group {
-    opacity: 0.5;
-    margin-top: 8px;
+  /* ── COMPLETED ── */
+  .faded {
+    opacity: 0.35;
+    margin-top: 4px;
+    transition: opacity 0.2s;
   }
-  .completed-group .task-card {
-    box-shadow: none;
-  }
+  .faded:hover { opacity: 0.6; }
+  .faded .card { box-shadow: none; }
 
-  /* ── ADD TASK BAR ── */
+  /* ── ADD BAR ── */
   .add-bar {
-    padding: 12px 16px;
+    padding: 12px 14px;
     border-top: 1px solid var(--border);
     background: var(--surface);
     display: flex;
     gap: 8px;
     align-items: center;
+    position: relative;
+  }
+  .add-bar::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: var(--noise);
+    background-size: 128px;
+    pointer-events: none;
   }
   .add-input {
     flex: 1;
-    padding: 8px 12px;
+    padding: 9px 12px;
     border-radius: 8px;
     border: 1px solid var(--border);
-    background: var(--bg);
+    background: var(--input-bg);
     color: var(--text);
     font-size: 13px;
     outline: none;
-    font-family: inherit;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 500;
+    letter-spacing: -0.2px;
+    position: relative;
+    z-index: 1;
+    transition: border-color 0.15s, box-shadow 0.15s;
   }
-  .add-input::placeholder {
-    color: var(--text-secondary);
+  .add-input::placeholder { color: var(--text-tertiary); }
+  .add-input:focus {
+    border-color: var(--accent-solid);
+    box-shadow: 0 0 0 3px var(--accent-bg);
   }
   .add-extras {
     display: flex;
     gap: 4px;
+    position: relative;
+    z-index: 1;
   }
-  .add-extra-btn {
-    width: 30px;
-    height: 30px;
-    border-radius: 6px;
+  .add-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
     border: 1px solid var(--border);
-    background: var(--surface);
-    color: var(--text-secondary);
-    font-size: 12px;
+    background: var(--surface-raised);
+    color: var(--text-tertiary);
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
+    font-size: 14px;
+    transition: all 0.15s;
+  }
+  .add-btn:hover {
+    color: var(--text-secondary);
+    border-color: var(--text-tertiary);
   }
   .add-submit {
-    width: 30px;
-    height: 30px;
-    border-radius: 6px;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
     border: none;
-    background: var(--accent);
+    background: var(--accent-solid);
     color: white;
-    font-size: 16px;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
+    font-size: 15px;
+    position: relative;
+    z-index: 1;
   }
-
-  /* ── DUE DATE ── */
-  .due-date {
-    font-size: 10px;
-    color: var(--text-secondary);
-    display: flex;
-    align-items: center;
-    gap: 3px;
-  }
-  .due-date.overdue {
-    color: var(--priority-high);
-  }
+  .light .add-submit { box-shadow: 0 2px 6px rgba(234,88,12,0.2); }
+  .dark .add-submit { box-shadow: 0 2px 6px rgba(251,146,60,0.15); }
 </style>
 </head>
 <body>
 
-<!-- ==================== LIGHT THEME ==================== -->
-<div>
-  <div class="label-tag" style="color: #1A1A1A;">Light Mode</div>
+<!-- ===== LIGHT ===== -->
+<div class="column">
+  <div class="label-tag">Light</div>
   <div class="panel light">
 
-    <!-- HEADER -->
     <div class="header">
       <div class="header-left">
-        <div class="logo">T</div>
+        <div class="logo"><i class="icon-check"></i></div>
         <span class="app-name">TaskFlow</span>
       </div>
       <div class="header-right">
-        <span class="current-time">14:32:08</span>
-        <div class="theme-btn">☀️</div>
+        <div class="time-chip">14:32:08</div>
+        <div class="icon-btn"><i class="icon-sun"></i></div>
       </div>
     </div>
 
-    <!-- GLOBAL TIMER -->
     <div class="timer-section">
-      <div class="timer-label">Session Timer</div>
+      <div class="timer-row">
+        <div class="timer-label"><i class="icon-clock"></i> Session</div>
+      </div>
       <div class="timer-display">01:24:33</div>
-      <div class="timer-progress">
-        <div class="timer-progress-fill"></div>
+      <div class="timer-track"><div class="timer-fill normal" style="width:62%"></div></div>
+      <div class="timer-actions">
+        <button class="btn primary"><i class="icon-pause"></i> Pause</button>
+        <button class="btn"><i class="icon-rotate-ccw"></i> Reset</button>
       </div>
-      <div class="timer-controls">
-        <button class="timer-btn active">⏸ Pause</button>
-        <button class="timer-btn">↻ Reset</button>
-      </div>
-      <div class="quick-times">
-        <button class="quick-time">25m</button>
-        <button class="quick-time">45m</button>
-        <button class="quick-time">1h</button>
-        <button class="quick-time">2h</button>
+      <div class="presets">
+        <button class="preset">25m</button>
+        <button class="preset">45m</button>
+        <button class="preset">1h</button>
+        <button class="preset">2h</button>
       </div>
     </div>
 
-    <!-- CATEGORY TABS -->
-    <div class="category-tabs">
-      <button class="cat-tab active">All <span class="cat-badge">7</span></button>
-      <button class="cat-tab"><span class="cat-dot" style="background:#4F46E5"></span>Work <span class="cat-badge">4</span></button>
-      <button class="cat-tab"><span class="cat-dot" style="background:#059669"></span>Personal <span class="cat-badge">3</span></button>
-      <button class="cat-add">+</button>
+    <div class="tabs">
+      <button class="tab active">All <span class="badge">7</span></button>
+      <button class="tab"><span class="dot" style="background:#EA580C"></span>Work <span class="badge">4</span></button>
+      <button class="tab"><span class="dot" style="background:#047857"></span>Personal <span class="badge">3</span></button>
+      <button class="tab-add"><i class="icon-plus"></i></button>
     </div>
 
-    <!-- TASK LIST -->
-    <div class="task-list">
+    <div class="tasks">
+      <div class="group">
+        <div class="group-label"><span class="dot" style="background:#EA580C"></span> Work <span></span></div>
 
-      <!-- Work Category -->
-      <div class="category-group">
-        <div class="category-header">
-          <span class="cat-dot" style="background:#4F46E5"></span> Work
-        </div>
-
-        <!-- Task 1: Expanded -->
-        <div class="task-card">
-          <div class="task-top">
-            <span class="drag-handle">⠿</span>
-            <div class="checkbox"></div>
-            <div class="task-info">
-              <div class="task-title">Implement auth flow</div>
-              <div class="task-meta">
-                <span class="priority-dot" style="background:#DC2626"></span>
-                <span class="task-timer-badge running">⏱ 32:15</span>
-                <span class="subtask-count">☐ 2/4</span>
+        <div class="card expanded">
+          <div class="card-top">
+            <span class="grip"><i class="icon-grip-vertical"></i></span>
+            <div class="check"></div>
+            <div class="card-body">
+              <div class="card-title">Implement auth flow</div>
+              <div class="tags">
+                <span class="tag high"><i class="icon-arrow-up"></i> High</span>
+                <span class="timer-tag live"><i class="icon-clock"></i> 32:15</span>
+                <span class="meta-tag"><i class="icon-list-checks"></i> 2/4</span>
               </div>
             </div>
-            <span class="expand-chevron">▾</span>
+            <span class="expand-icon"><i class="icon-chevron-down"></i></span>
           </div>
-          <div class="task-expanded">
-            <div class="task-description">OAuth2 with refresh tokens. Need to handle callback URL and token storage securely.</div>
-            <ul class="subtask-list">
-              <li class="subtask-item">
-                <div class="subtask-checkbox checked">✓</div>
-                <span class="subtask-text done">Set up OAuth provider</span>
-              </li>
-              <li class="subtask-item">
-                <div class="subtask-checkbox checked">✓</div>
-                <span class="subtask-text done">Create login endpoint</span>
-              </li>
-              <li class="subtask-item">
-                <div class="subtask-checkbox"></div>
-                <span class="subtask-text">Handle callback URL</span>
-              </li>
-              <li class="subtask-item">
-                <div class="subtask-checkbox"></div>
-                <span class="subtask-text">Token refresh logic</span>
-              </li>
+          <div class="card-detail">
+            <div class="description">OAuth2 with refresh tokens. Need to handle callback URL and token storage securely.</div>
+            <ul class="subs">
+              <li class="sub"><div class="sub-box on"><i class="icon-check"></i></div><span class="sub-label done">Set up OAuth provider</span></li>
+              <li class="sub"><div class="sub-box on"><i class="icon-check"></i></div><span class="sub-label done">Create login endpoint</span></li>
+              <li class="sub"><div class="sub-box"></div><span class="sub-label">Handle callback URL</span></li>
+              <li class="sub"><div class="sub-box"></div><span class="sub-label">Token refresh logic</span></li>
             </ul>
-            <div class="task-actions">
-              <button class="task-action-btn">📅 Due Mar 22</button>
-              <button class="task-action-btn">⏱ 45m</button>
-              <button class="task-action-btn delete">🗑 Delete</button>
+            <div class="card-actions">
+              <button class="act"><i class="icon-calendar"></i> Mar 22</button>
+              <button class="act"><i class="icon-timer"></i> 45m</button>
+              <button class="act del"><i class="icon-trash-2"></i> Delete</button>
             </div>
           </div>
         </div>
 
-        <!-- Task 2 -->
-        <div class="task-card">
-          <div class="task-top">
-            <span class="drag-handle">⠿</span>
-            <div class="checkbox"></div>
-            <div class="task-info">
-              <div class="task-title">Write API documentation</div>
-              <div class="task-meta">
-                <span class="priority-dot" style="background:#F59E0B"></span>
-                <span class="task-timer-badge">⏱ 1h</span>
-                <span class="due-date">📅 Mar 21</span>
+        <div class="card">
+          <div class="card-top">
+            <span class="grip"><i class="icon-grip-vertical"></i></span>
+            <div class="check"></div>
+            <div class="card-body">
+              <div class="card-title">Write API documentation</div>
+              <div class="tags">
+                <span class="tag med"><i class="icon-minus"></i> Med</span>
+                <span class="timer-tag idle"><i class="icon-clock"></i> 1h</span>
+                <span class="meta-tag"><i class="icon-calendar"></i> Mar 21</span>
               </div>
             </div>
-            <span class="expand-chevron">▸</span>
+            <span class="expand-icon"><i class="icon-chevron-right"></i></span>
           </div>
         </div>
 
-        <!-- Task 3 -->
-        <div class="task-card">
-          <div class="task-top">
-            <span class="drag-handle">⠿</span>
-            <div class="checkbox"></div>
-            <div class="task-info">
-              <div class="task-title">Review PR #142</div>
-              <div class="task-meta">
-                <span class="priority-dot" style="background:#16A34A"></span>
+        <div class="card">
+          <div class="card-top">
+            <span class="grip"><i class="icon-grip-vertical"></i></span>
+            <div class="check"></div>
+            <div class="card-body">
+              <div class="card-title">Review PR #142</div>
+              <div class="tags">
+                <span class="tag low"><i class="icon-arrow-down"></i> Low</span>
               </div>
             </div>
-            <span class="expand-chevron">▸</span>
+            <span class="expand-icon"><i class="icon-chevron-right"></i></span>
           </div>
         </div>
 
-        <!-- Completed -->
-        <div class="completed-group">
-          <div class="task-card">
-            <div class="task-top">
-              <span class="drag-handle">⠿</span>
-              <div class="checkbox checked">✓</div>
-              <div class="task-info">
-                <div class="task-title completed">Set up CI pipeline</div>
+        <div class="faded">
+          <div class="card">
+            <div class="card-top">
+              <span class="grip"><i class="icon-grip-vertical"></i></span>
+              <div class="check on"><i class="icon-check"></i></div>
+              <div class="card-body">
+                <div class="card-title done">Set up CI pipeline</div>
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Personal Category -->
-      <div class="category-group">
-        <div class="category-header">
-          <span class="cat-dot" style="background:#059669"></span> Personal
-        </div>
+      <div class="group">
+        <div class="group-label"><span class="dot" style="background:#047857"></span> Personal <span></span></div>
 
-        <div class="task-card">
-          <div class="task-top">
-            <span class="drag-handle">⠿</span>
-            <div class="checkbox"></div>
-            <div class="task-info">
-              <div class="task-title">Grocery shopping</div>
-              <div class="task-meta">
-                <span class="priority-dot" style="background:#F59E0B"></span>
-                <span class="subtask-count">☐ 0/3</span>
-                <span class="due-date overdue">📅 Overdue</span>
+        <div class="card">
+          <div class="card-top">
+            <span class="grip"><i class="icon-grip-vertical"></i></span>
+            <div class="check"></div>
+            <div class="card-body">
+              <div class="card-title">Grocery shopping</div>
+              <div class="tags">
+                <span class="tag med"><i class="icon-minus"></i> Med</span>
+                <span class="meta-tag"><i class="icon-list-checks"></i> 0/3</span>
+                <span class="meta-tag overdue"><i class="icon-alert-circle"></i> Overdue</span>
               </div>
             </div>
-            <span class="expand-chevron">▸</span>
+            <span class="expand-icon"><i class="icon-chevron-right"></i></span>
           </div>
         </div>
 
-        <div class="task-card">
-          <div class="task-top">
-            <span class="drag-handle">⠿</span>
-            <div class="checkbox"></div>
-            <div class="task-info">
-              <div class="task-title">Read chapter 5</div>
-              <div class="task-meta">
-                <span class="priority-dot" style="background:#16A34A"></span>
-                <span class="task-timer-badge">⏱ 30m</span>
+        <div class="card">
+          <div class="card-top">
+            <span class="grip"><i class="icon-grip-vertical"></i></span>
+            <div class="check"></div>
+            <div class="card-body">
+              <div class="card-title">Read chapter 5</div>
+              <div class="tags">
+                <span class="tag low"><i class="icon-arrow-down"></i> Low</span>
+                <span class="timer-tag idle"><i class="icon-clock"></i> 30m</span>
               </div>
             </div>
-            <span class="expand-chevron">▸</span>
+            <span class="expand-icon"><i class="icon-chevron-right"></i></span>
           </div>
         </div>
       </div>
-
     </div>
 
-    <!-- ADD TASK BAR -->
     <div class="add-bar">
       <input class="add-input" placeholder="Add a task..." />
       <div class="add-extras">
-        <button class="add-extra-btn" title="Category">📁</button>
-        <button class="add-extra-btn" title="Priority">🔴</button>
+        <button class="add-btn" title="Category"><i class="icon-folder"></i></button>
+        <button class="add-btn" title="Priority"><i class="icon-flag"></i></button>
       </div>
-      <button class="add-submit">+</button>
+      <button class="add-submit"><i class="icon-plus"></i></button>
     </div>
-
   </div>
 </div>
 
-<!-- ==================== DARK THEME ==================== -->
-<div>
-  <div class="label-tag" style="color: #1A1A1A;">Dark Mode</div>
+<!-- ===== DARK ===== -->
+<div class="column">
+  <div class="label-tag">Dark</div>
   <div class="panel dark">
 
-    <!-- HEADER -->
     <div class="header">
       <div class="header-left">
-        <div class="logo">T</div>
+        <div class="logo"><i class="icon-check"></i></div>
         <span class="app-name">TaskFlow</span>
       </div>
       <div class="header-right">
-        <span class="current-time">14:32:08</span>
-        <div class="theme-btn">🌙</div>
+        <div class="time-chip">14:32:08</div>
+        <div class="icon-btn"><i class="icon-moon"></i></div>
       </div>
     </div>
 
-    <!-- GLOBAL TIMER -->
     <div class="timer-section">
-      <div class="timer-label">Session Timer</div>
-      <div class="timer-display" style="color: var(--timer-warn);">00:04:12</div>
-      <div class="timer-progress">
-        <div class="timer-progress-fill warn" style="width: 93%;"></div>
+      <div class="timer-row">
+        <div class="timer-label"><i class="icon-clock"></i> Session</div>
       </div>
-      <div class="timer-controls">
-        <button class="timer-btn active">⏸ Pause</button>
-        <button class="timer-btn">↻ Reset</button>
+      <div class="timer-display" style="color:var(--warn)">00:04:12</div>
+      <div class="timer-track"><div class="timer-fill danger" style="width:93%"></div></div>
+      <div class="timer-actions">
+        <button class="btn warn-primary"><i class="icon-pause"></i> Pause</button>
+        <button class="btn"><i class="icon-rotate-ccw"></i> Reset</button>
       </div>
-      <div class="quick-times">
-        <button class="quick-time">25m</button>
-        <button class="quick-time">45m</button>
-        <button class="quick-time">1h</button>
-        <button class="quick-time">2h</button>
+      <div class="presets">
+        <button class="preset">25m</button>
+        <button class="preset">45m</button>
+        <button class="preset">1h</button>
+        <button class="preset">2h</button>
       </div>
     </div>
 
-    <!-- CATEGORY TABS -->
-    <div class="category-tabs">
-      <button class="cat-tab active">All <span class="cat-badge">7</span></button>
-      <button class="cat-tab"><span class="cat-dot" style="background:#818CF8"></span>Work <span class="cat-badge">4</span></button>
-      <button class="cat-tab"><span class="cat-dot" style="background:#34D399"></span>Personal <span class="cat-badge">3</span></button>
-      <button class="cat-add">+</button>
+    <div class="tabs">
+      <button class="tab active">All <span class="badge">7</span></button>
+      <button class="tab"><span class="dot" style="background:#FB923C"></span>Work <span class="badge">4</span></button>
+      <button class="tab"><span class="dot" style="background:#34D399"></span>Personal <span class="badge">3</span></button>
+      <button class="tab-add"><i class="icon-plus"></i></button>
     </div>
 
-    <!-- TASK LIST -->
-    <div class="task-list">
+    <div class="tasks">
+      <div class="group">
+        <div class="group-label"><span class="dot" style="background:#FB923C"></span> Work <span></span></div>
 
-      <!-- Work Category -->
-      <div class="category-group">
-        <div class="category-header">
-          <span class="cat-dot" style="background:#818CF8"></span> Work
-        </div>
-
-        <!-- Task 1: Expanded -->
-        <div class="task-card">
-          <div class="task-top">
-            <span class="drag-handle">⠿</span>
-            <div class="checkbox"></div>
-            <div class="task-info">
-              <div class="task-title">Implement auth flow</div>
-              <div class="task-meta">
-                <span class="priority-dot" style="background:#EF4444"></span>
-                <span class="task-timer-badge running">⏱ 32:15</span>
-                <span class="subtask-count">☐ 2/4</span>
+        <div class="card expanded">
+          <div class="card-top">
+            <span class="grip"><i class="icon-grip-vertical"></i></span>
+            <div class="check"></div>
+            <div class="card-body">
+              <div class="card-title">Implement auth flow</div>
+              <div class="tags">
+                <span class="tag high"><i class="icon-arrow-up"></i> High</span>
+                <span class="timer-tag live"><i class="icon-clock"></i> 32:15</span>
+                <span class="meta-tag"><i class="icon-list-checks"></i> 2/4</span>
               </div>
             </div>
-            <span class="expand-chevron">▾</span>
+            <span class="expand-icon"><i class="icon-chevron-down"></i></span>
           </div>
-          <div class="task-expanded">
-            <div class="task-description">OAuth2 with refresh tokens. Need to handle callback URL and token storage securely.</div>
-            <ul class="subtask-list">
-              <li class="subtask-item">
-                <div class="subtask-checkbox checked">✓</div>
-                <span class="subtask-text done">Set up OAuth provider</span>
-              </li>
-              <li class="subtask-item">
-                <div class="subtask-checkbox checked">✓</div>
-                <span class="subtask-text done">Create login endpoint</span>
-              </li>
-              <li class="subtask-item">
-                <div class="subtask-checkbox"></div>
-                <span class="subtask-text">Handle callback URL</span>
-              </li>
-              <li class="subtask-item">
-                <div class="subtask-checkbox"></div>
-                <span class="subtask-text">Token refresh logic</span>
-              </li>
+          <div class="card-detail">
+            <div class="description">OAuth2 with refresh tokens. Need to handle callback URL and token storage securely.</div>
+            <ul class="subs">
+              <li class="sub"><div class="sub-box on"><i class="icon-check"></i></div><span class="sub-label done">Set up OAuth provider</span></li>
+              <li class="sub"><div class="sub-box on"><i class="icon-check"></i></div><span class="sub-label done">Create login endpoint</span></li>
+              <li class="sub"><div class="sub-box"></div><span class="sub-label">Handle callback URL</span></li>
+              <li class="sub"><div class="sub-box"></div><span class="sub-label">Token refresh logic</span></li>
             </ul>
-            <div class="task-actions">
-              <button class="task-action-btn">📅 Due Mar 22</button>
-              <button class="task-action-btn">⏱ 45m</button>
-              <button class="task-action-btn delete">🗑 Delete</button>
+            <div class="card-actions">
+              <button class="act"><i class="icon-calendar"></i> Mar 22</button>
+              <button class="act"><i class="icon-timer"></i> 45m</button>
+              <button class="act del"><i class="icon-trash-2"></i> Delete</button>
             </div>
           </div>
         </div>
 
-        <!-- Task 2 -->
-        <div class="task-card">
-          <div class="task-top">
-            <span class="drag-handle">⠿</span>
-            <div class="checkbox"></div>
-            <div class="task-info">
-              <div class="task-title">Write API documentation</div>
-              <div class="task-meta">
-                <span class="priority-dot" style="background:#FBBF24"></span>
-                <span class="task-timer-badge">⏱ 1h</span>
-                <span class="due-date">📅 Mar 21</span>
+        <div class="card">
+          <div class="card-top">
+            <span class="grip"><i class="icon-grip-vertical"></i></span>
+            <div class="check"></div>
+            <div class="card-body">
+              <div class="card-title">Write API documentation</div>
+              <div class="tags">
+                <span class="tag med"><i class="icon-minus"></i> Med</span>
+                <span class="timer-tag idle"><i class="icon-clock"></i> 1h</span>
+                <span class="meta-tag"><i class="icon-calendar"></i> Mar 21</span>
               </div>
             </div>
-            <span class="expand-chevron">▸</span>
+            <span class="expand-icon"><i class="icon-chevron-right"></i></span>
           </div>
         </div>
 
-        <!-- Task 3 -->
-        <div class="task-card">
-          <div class="task-top">
-            <span class="drag-handle">⠿</span>
-            <div class="checkbox"></div>
-            <div class="task-info">
-              <div class="task-title">Review PR #142</div>
-              <div class="task-meta">
-                <span class="priority-dot" style="background:#22C55E"></span>
+        <div class="card">
+          <div class="card-top">
+            <span class="grip"><i class="icon-grip-vertical"></i></span>
+            <div class="check"></div>
+            <div class="card-body">
+              <div class="card-title">Review PR #142</div>
+              <div class="tags">
+                <span class="tag low"><i class="icon-arrow-down"></i> Low</span>
               </div>
             </div>
-            <span class="expand-chevron">▸</span>
+            <span class="expand-icon"><i class="icon-chevron-right"></i></span>
           </div>
         </div>
 
-        <!-- Completed -->
-        <div class="completed-group">
-          <div class="task-card">
-            <div class="task-top">
-              <span class="drag-handle">⠿</span>
-              <div class="checkbox checked">✓</div>
-              <div class="task-info">
-                <div class="task-title completed">Set up CI pipeline</div>
+        <div class="faded">
+          <div class="card">
+            <div class="card-top">
+              <span class="grip"><i class="icon-grip-vertical"></i></span>
+              <div class="check on"><i class="icon-check"></i></div>
+              <div class="card-body">
+                <div class="card-title done">Set up CI pipeline</div>
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Personal Category -->
-      <div class="category-group">
-        <div class="category-header">
-          <span class="cat-dot" style="background:#34D399"></span> Personal
-        </div>
+      <div class="group">
+        <div class="group-label"><span class="dot" style="background:#34D399"></span> Personal <span></span></div>
 
-        <div class="task-card">
-          <div class="task-top">
-            <span class="drag-handle">⠿</span>
-            <div class="checkbox"></div>
-            <div class="task-info">
-              <div class="task-title">Grocery shopping</div>
-              <div class="task-meta">
-                <span class="priority-dot" style="background:#FBBF24"></span>
-                <span class="subtask-count">☐ 0/3</span>
-                <span class="due-date overdue">📅 Overdue</span>
+        <div class="card">
+          <div class="card-top">
+            <span class="grip"><i class="icon-grip-vertical"></i></span>
+            <div class="check"></div>
+            <div class="card-body">
+              <div class="card-title">Grocery shopping</div>
+              <div class="tags">
+                <span class="tag med"><i class="icon-minus"></i> Med</span>
+                <span class="meta-tag"><i class="icon-list-checks"></i> 0/3</span>
+                <span class="meta-tag overdue"><i class="icon-alert-circle"></i> Overdue</span>
               </div>
             </div>
-            <span class="expand-chevron">▸</span>
+            <span class="expand-icon"><i class="icon-chevron-right"></i></span>
           </div>
         </div>
 
-        <div class="task-card">
-          <div class="task-top">
-            <span class="drag-handle">⠿</span>
-            <div class="checkbox"></div>
-            <div class="task-info">
-              <div class="task-title">Read chapter 5</div>
-              <div class="task-meta">
-                <span class="priority-dot" style="background:#22C55E"></span>
-                <span class="task-timer-badge">⏱ 30m</span>
+        <div class="card">
+          <div class="card-top">
+            <span class="grip"><i class="icon-grip-vertical"></i></span>
+            <div class="check"></div>
+            <div class="card-body">
+              <div class="card-title">Read chapter 5</div>
+              <div class="tags">
+                <span class="tag low"><i class="icon-arrow-down"></i> Low</span>
+                <span class="timer-tag idle"><i class="icon-clock"></i> 30m</span>
               </div>
             </div>
-            <span class="expand-chevron">▸</span>
+            <span class="expand-icon"><i class="icon-chevron-right"></i></span>
           </div>
         </div>
       </div>
-
     </div>
 
-    <!-- ADD TASK BAR -->
     <div class="add-bar">
       <input class="add-input" placeholder="Add a task..." />
       <div class="add-extras">
-        <button class="add-extra-btn" title="Category">📁</button>
-        <button class="add-extra-btn" title="Priority">🔴</button>
+        <button class="add-btn" title="Category"><i class="icon-folder"></i></button>
+        <button class="add-btn" title="Priority"><i class="icon-flag"></i></button>
       </div>
-      <button class="add-submit">+</button>
+      <button class="add-submit"><i class="icon-plus"></i></button>
     </div>
-
   </div>
 </div>
 
