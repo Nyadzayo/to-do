@@ -1,4 +1,5 @@
 import { state, on, emit, hydrate, EVENTS, SCHEMA_VERSION } from './store.js';
+import { migrateAndValidate } from './schema.js';
 
 const KEYS = {
   SETTINGS: 'tf_settings',
@@ -35,18 +36,56 @@ export async function load() {
     tasks = await loadChunkedTasks();
   }
 
-  const data = {
-    settings: raw[KEYS.SETTINGS] || undefined,
+  // Always validate + migrate so corrupt or cross-version synced data can never
+  // crash the UI. ensureDoneCategory + per-task repair happen here.
+  const validated = migrateAndValidate({
+    settings: raw[KEYS.SETTINGS],
+    categories: raw[KEYS.CATEGORIES],
+    tasks,
+  });
+
+  hydrate({
+    settings: validated.settings,
     globalTimer: raw[KEYS.TIMER] || undefined,
-    categories: raw[KEYS.CATEGORIES] || undefined,
-    tasks: tasks,
+    categories: validated.categories,
+    tasks: validated.tasks,
+  });
+}
+
+// --- Backup export / import ---
+
+export function getExportPayload() {
+  return {
+    schemaVersion: SCHEMA_VERSION,
+    exportedAt: Date.now(),
+    settings: state.settings,
+    categories: state.categories,
+    tasks: state.tasks,
   };
+}
 
-  if (data.settings && data.settings.schemaVersion < SCHEMA_VERSION) {
-    migrate(data, data.settings.schemaVersion);
-  }
+// Replace all data from an imported payload. Validated through the same schema
+// guard used on load, then persisted and broadcast. Returns the prior snapshot
+// so callers can offer Undo.
+export async function replaceAllData(payload) {
+  const previous = getExportPayload();
+  const validated = migrateAndValidate(payload);
+  state.settings = { ...state.settings, ...validated.settings };
+  state.categories = validated.categories;
+  state.tasks = validated.tasks;
+  await saveAll();
+  emit(EVENTS.SETTINGS_CHANGED);
+  emit(EVENTS.CATEGORIES_CHANGED);
+  emit(EVENTS.TASKS_CHANGED);
+  return previous;
+}
 
-  hydrate(data);
+async function saveAll() {
+  await Promise.all([
+    save(KEYS.SETTINGS, state.settings),
+    save(KEYS.CATEGORIES, state.categories),
+    save(KEYS.TASKS, state.tasks),
+  ]);
 }
 
 export function subscribe() {
@@ -81,7 +120,12 @@ function debouncedSave(key, getter) {
   debounceTimers[key] = setTimeout(() => save(key, getter()), DEBOUNCE_MS);
 }
 
-async function save(key, data) {
+function isQuotaError(err) {
+  const msg = (err && err.message ? err.message : '').toUpperCase();
+  return msg.includes('QUOTA') || msg.includes('MAX_') || msg.includes('EXCEED');
+}
+
+async function save(key, data, retried = false) {
   writingKeys.add(key);
   try {
     if (key === KEYS.TASKS) {
@@ -90,11 +134,12 @@ async function save(key, data) {
       await storageArea.set({ [key]: data });
     }
   } catch (err) {
-    if (err.message?.includes('QUOTA')) {
+    if (isQuotaError(err) && !retried && storageArea !== chrome.storage.local) {
+      // One-shot fallback to local storage, then a single retry. No unbounded recursion.
       await fallbackToLocal();
-      await save(key, data);
+      await save(key, data, true);
     } else {
-      console.error(`storage.save(${key}) failed:`, err);
+      console.error(`storage.save(${key}) failed${retried ? ' after local fallback' : ''}:`, err);
     }
   } finally {
     setTimeout(() => writingKeys.delete(key), DEBOUNCE_MS + 100);
@@ -157,8 +202,4 @@ async function fallbackToLocal() {
   await chrome.storage.sync.set({ [KEYS.STORAGE_MODE]: 'local' });
   await chrome.storage.local.set({ [KEYS.STORAGE_MODE]: 'local' });
   storageArea = chrome.storage.local;
-}
-
-function migrate(data, fromVersion) {
-  data.settings.schemaVersion = SCHEMA_VERSION;
 }

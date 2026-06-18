@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+  * { margin: 0; padding: 0; }
+  html, body {
+    width: 128px;
+    height: 128px;
+    overflow: hidden;
+    background: transparent;
+  }
+  .icon {
+    width: 128px;
+    height: 128px;
+    position: relative;
+    border-radius: 28px;
+    background: linear-gradient(135deg, #EA580C 0%, #C2410C 100%);
+    overflow: hidden;
+    box-sizing: border-box;
+  }
+  /* Subtle top highlight for depth */
+  .icon::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 50%;
+    border-radius: 28px 28px 0 0;
+    background: linear-gradient(180deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0) 100%);
+    pointer-events: none;
+  }
+  /* Very subtle inner shadow at the bottom edge */
+  .icon::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 28px;
+    box-shadow: inset 0 -2px 6px rgba(0,0,0,0.12), inset 0 1px 1px rgba(255,255,255,0.15);
+    pointer-events: none;
+  }
+  .checkmark {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+</style>
+</head>
+<body>
+  <div class="icon">
+    <svg class="checkmark" width="68" height="68" viewBox="0 0 68 68" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path
+        d="M14 36L28 50L54 18"
+        stroke="white"
+        stroke-width="7"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        fill="none"
+      />
+    </svg>
+  </div>
+</body>
+</html>

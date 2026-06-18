@@ -1,12 +1,17 @@
 // ui.js — DOM rendering, event listeners, targeted re-renders
-import { state, on, emit, EVENTS } from './store.js';
+import { state, on, emit, EVENTS, DONE_CATEGORY_ID } from './store.js';
 import {
   addTask, updateTask, deleteTask, toggleTask,
   getTasksByCategory, getTaskCountByCategory,
   addCategory, updateCategory, deleteCategory,
   addSubtask, toggleSubtask, updateSubtask, deleteSubtask,
   isOverdue, getCompletedSubtaskCount, CATEGORY_COLORS,
+  clearCompleted, getDoneTasks, groupCompletedByDay,
 } from './tasks.js';
+import { pushUndo, notify } from './toast.js';
+import { filterTasks } from './search.js';
+import { computeAlarmForTask, alarmNameForTask } from './reminders.js';
+import { getExportPayload, replaceAllData } from './storage.js';
 import {
   initTimers, startGlobalTimer, pauseGlobalTimer, resumeGlobalTimer,
   resetGlobalTimer, isGlobalRunning, getGlobalRemaining, getGlobalProgress,
@@ -23,6 +28,7 @@ let selectedPriority = 'medium';
 let expandedTaskIds = new Set();
 let longPressTimer = null;
 let longPressTriggered = false;
+let searchQuery = '';
 
 // ── Exported functions ──
 
@@ -30,7 +36,11 @@ export function initUI() {
   currentView = state.settings.defaultView || 'all';
 
   // Subscribe to store events
-  on(EVENTS.TASKS_CHANGED, () => renderTasks());
+  on(EVENTS.TASKS_CHANGED, () => {
+    renderTasks();
+    renderCategories();
+    syncReminders();
+  });
   on(EVENTS.CATEGORIES_CHANGED, () => {
     renderCategories();
     renderTasks();
@@ -62,6 +72,7 @@ export function initUI() {
   bindAddBar();
   bindTimerControls();
   bindThemeToggle();
+  bindSearch();
 
   // Initialize drag-and-drop on the task list container
   const taskList = document.getElementById('task-list');
@@ -76,6 +87,100 @@ export function initUI() {
 
   // Clock interval
   setInterval(updateClock, 1000);
+
+  // Schedule due-date reminders for any existing tasks
+  syncReminders();
+}
+
+// ── Search ──
+function bindSearch() {
+  const input = document.getElementById('search-input');
+  if (!input) return;
+  const clearBtn = document.getElementById('search-clear');
+  input.addEventListener('input', () => {
+    searchQuery = input.value;
+    if (clearBtn) clearBtn.style.display = searchQuery ? '' : 'none';
+    renderTasks();
+  });
+  if (clearBtn) {
+    clearBtn.style.display = 'none';
+    clearBtn.addEventListener('click', () => {
+      input.value = '';
+      searchQuery = '';
+      clearBtn.style.display = 'none';
+      renderTasks();
+      input.focus();
+    });
+  }
+}
+
+// ── Due-date reminders ──
+// (Re)create a chrome alarm for every task with a future due date. Stale alarms
+// for completed/deleted tasks are harmless — background.js guards them on fire.
+function syncReminders() {
+  const now = Date.now();
+  for (const task of state.tasks) {
+    const spec = computeAlarmForTask(task, now);
+    if (spec) {
+      sendAlarm(spec.name, spec.when);
+    }
+  }
+}
+
+function sendAlarm(name, when) {
+  try {
+    chrome.runtime.sendMessage({ type: 'set-alarm', name, when });
+  } catch (e) { /* panel transient; best-effort */ }
+}
+
+function clearAlarm(name) {
+  try {
+    chrome.runtime.sendMessage({ type: 'clear-alarm', name });
+  } catch (e) { /* best-effort */ }
+}
+
+// ── Backup export / import ──
+function exportData() {
+  const payload = getExportPayload();
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const date = new Date().toISOString().split('T')[0];
+  a.href = url;
+  a.download = `taskflow-backup-${date}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function importData() {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = 'application/json,.json';
+  input.addEventListener('change', async () => {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    try {
+      const payload = JSON.parse(await file.text());
+      // replaceAllData auto-backs-up the prior state and returns it for Undo.
+      const previous = await replaceAllData(payload);
+      currentView = 'all';
+      renderCategories();
+      renderTasks();
+      syncReminders();
+      pushUndo('Data imported', async () => {
+        await replaceAllData(previous);
+        renderCategories();
+        renderTasks();
+        syncReminders();
+      });
+    } catch (e) {
+      console.error('Import failed:', e);
+      notify('Import failed: invalid backup file');
+    }
+  });
+  input.click();
 }
 
 export function renderCategories() {
@@ -92,8 +197,9 @@ export function renderCategories() {
   });
   container.appendChild(allTab);
 
-  // Category tabs
+  // Category tabs (the reserved Done category is rendered separately, last)
   for (const cat of state.categories) {
+    if (cat.id === DONE_CATEGORY_ID) continue;
     const count = getTaskCountByCategory(cat.id);
     const tab = createTab(cat.name, cat.color, count, currentView === cat.id);
     tab.addEventListener('click', () => {
@@ -114,6 +220,17 @@ export function renderCategories() {
   addBtn.innerHTML = '<i class="icon-plus"></i>';
   addBtn.addEventListener('click', () => showCategoryInput(container, addBtn));
   container.appendChild(addBtn);
+
+  // Reserved "Done" tab — always last
+  const doneCount = getDoneTasks().length;
+  const doneTab = createTab('Done', '#6B7280', doneCount, currentView === DONE_CATEGORY_ID);
+  doneTab.classList.add('tab-done');
+  doneTab.addEventListener('click', () => {
+    currentView = DONE_CATEGORY_ID;
+    renderCategories();
+    renderTasks();
+  });
+  container.appendChild(doneTab);
 }
 
 export function renderTasks() {
@@ -122,28 +239,37 @@ export function renderTasks() {
   const dropIndicator = container.querySelector('.drop-indicator');
   container.innerHTML = '';
 
-  if (currentView === 'all') {
-    // Group by category
+  const q = searchQuery;
+
+  if (currentView === DONE_CATEGORY_ID) {
+    renderDoneView(container, q);
+  } else if (currentView === 'all') {
+    // Group by category (Done is excluded — completed tasks live in the Done tab)
     for (const cat of state.categories) {
-      const tasks = getTasksByCategory(cat.id);
+      if (cat.id === DONE_CATEGORY_ID) continue;
+      const tasks = filterTasks(getTasksByCategory(cat.id), q);
       if (tasks.length === 0) continue;
       const group = renderGroup(cat.name, cat.color, tasks, cat.id);
       container.appendChild(group);
     }
     // Uncategorized tasks
-    const uncategorized = state.tasks
-      .filter(t => t.categoryId === null)
-      .sort((a, b) => {
-        if (a.completed !== b.completed) return a.completed ? 1 : -1;
-        return a.order - b.order;
-      });
+    const uncategorized = filterTasks(
+      state.tasks
+        .filter(t => t.categoryId === null)
+        .sort((a, b) => {
+          if (a.completed !== b.completed) return a.completed ? 1 : -1;
+          return a.order - b.order;
+        }),
+      q,
+    );
     if (uncategorized.length > 0) {
       const group = renderGroup('Uncategorized', '#888', uncategorized, null);
       container.appendChild(group);
     }
+    renderEmptyState(container, q);
   } else {
     // Single category view — wrap in a group for drag-and-drop targeting
-    const tasks = getTasksByCategory(currentView);
+    const tasks = filterTasks(getTasksByCategory(currentView), q);
     const incomplete = tasks.filter(t => !t.completed);
     const completed = tasks.filter(t => t.completed);
 
@@ -163,9 +289,60 @@ export function renderTasks() {
       group.appendChild(fadedDiv);
     }
     container.appendChild(group);
+    renderEmptyState(container, q);
   }
 
   if (dropIndicator) container.appendChild(dropIndicator);
+}
+
+// Render the Done tab: completed tasks grouped by completion day, plus a
+// Clear-completed action.
+function renderDoneView(container, q) {
+  const done = getDoneTasks();
+  if (done.length === 0) {
+    const empty = document.createElement('div');
+    empty.className = 'empty-state';
+    empty.textContent = 'No completed tasks yet.';
+    container.appendChild(empty);
+    return;
+  }
+
+  // Clear-completed bar
+  const bar = document.createElement('div');
+  bar.className = 'done-bar';
+  const clearBtn = document.createElement('button');
+  clearBtn.className = 'act del';
+  clearBtn.innerHTML = '<i class="icon-trash-2"></i> Clear completed';
+  clearBtn.addEventListener('click', () => {
+    const removed = clearCompleted();
+    pushUndo(`Cleared ${removed.length} completed task${removed.length === 1 ? '' : 's'}`, () => {
+      state.tasks.push(...removed);
+      emit(EVENTS.TASKS_CHANGED);
+    });
+  });
+  bar.appendChild(clearBtn);
+  container.appendChild(bar);
+
+  const buckets = groupCompletedByDay();
+  const sections = [
+    ['Today', buckets.today],
+    ['Yesterday', buckets.yesterday],
+    ['Earlier', buckets.earlier],
+  ];
+  for (const [label, tasks] of sections) {
+    const visible = filterTasks(tasks, q);
+    if (visible.length === 0) continue;
+    const group = renderGroup(label, '#6B7280', visible, DONE_CATEGORY_ID);
+    container.appendChild(group);
+  }
+}
+
+function renderEmptyState(container, q) {
+  if (container.children.length > 0) return;
+  const empty = document.createElement('div');
+  empty.className = 'empty-state';
+  empty.textContent = q ? `No tasks match “${q}”.` : 'No tasks here yet.';
+  container.appendChild(empty);
 }
 
 export function renderTimer() {
@@ -237,7 +414,12 @@ function renderTaskCard(task) {
   if (task.completed) check.innerHTML = '<i class="icon-check"></i>';
   check.addEventListener('click', (e) => {
     e.stopPropagation();
+    const wasCompleted = task.completed;
     toggleTask(task.id);
+    if (!wasCompleted) {
+      clearAlarm(alarmNameForTask(task.id));
+      pushUndo(`“${task.title}” completed`, () => toggleTask(task.id));
+    }
   });
   cardTop.appendChild(check);
 
@@ -402,6 +584,7 @@ function renderExpandedTask(task) {
   dateInput.addEventListener('change', () => {
     const val = dateInput.value;
     updateTask(task.id, { dueDate: val ? new Date(val).getTime() : null });
+    if (!val) clearAlarm(alarmNameForTask(task.id));
   });
   detail.appendChild(dateInput);
 
@@ -486,7 +669,15 @@ function renderExpandedTask(task) {
     const confirmBtn = document.createElement('button');
     confirmBtn.className = 'act del';
     confirmBtn.textContent = 'Confirm';
-    confirmBtn.addEventListener('click', () => deleteTask(task.id));
+    confirmBtn.addEventListener('click', () => {
+      const snapshot = { ...task, subtasks: [...task.subtasks] };
+      clearAlarm(alarmNameForTask(task.id));
+      deleteTask(task.id);
+      pushUndo(`“${task.title}” deleted`, () => {
+        state.tasks.push(snapshot);
+        emit(EVENTS.TASKS_CHANGED);
+      });
+    });
 
     const cancelBtn = document.createElement('button');
     cancelBtn.className = 'act';
@@ -1201,6 +1392,7 @@ function showSettingsPopover() {
   if (state.settings.defaultView === 'all') allOption.selected = true;
   viewSelect.appendChild(allOption);
   for (const cat of state.categories) {
+    if (cat.id === DONE_CATEGORY_ID) continue;
     const option = document.createElement('option');
     option.value = cat.id;
     option.textContent = cat.name;
@@ -1214,6 +1406,30 @@ function showSettingsPopover() {
   viewRow.appendChild(viewLabel);
   viewRow.appendChild(viewSelect);
   popover.appendChild(viewRow);
+
+  // Data: export / import
+  const dataRow = document.createElement('div');
+  dataRow.className = 'setting-row';
+  const dataLabel = document.createElement('span');
+  dataLabel.textContent = 'Data';
+  const dataBtns = document.createElement('div');
+  dataBtns.style.cssText = 'display:flex;gap:6px;';
+
+  const exportBtn = document.createElement('button');
+  exportBtn.className = 'act';
+  exportBtn.textContent = 'Export';
+  exportBtn.addEventListener('click', exportData);
+
+  const importBtn = document.createElement('button');
+  importBtn.className = 'act';
+  importBtn.textContent = 'Import';
+  importBtn.addEventListener('click', importData);
+
+  dataBtns.appendChild(exportBtn);
+  dataBtns.appendChild(importBtn);
+  dataRow.appendChild(dataLabel);
+  dataRow.appendChild(dataBtns);
+  popover.appendChild(dataRow);
 
   // Position the popover relative to the button
   const headerRight = btn.parentElement;
