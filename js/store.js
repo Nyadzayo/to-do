@@ -8,7 +8,10 @@ export const EVENTS = {
   SETTINGS_CHANGED: 'settings-changed',
 };
 
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
+
+// Reserved category id for completed tasks. Always exists; not user-editable.
+export const DONE_CATEGORY_ID = 'done';
 
 export const state = {
   settings: {

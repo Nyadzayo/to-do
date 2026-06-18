@@ -1,4 +1,4 @@
-import { state, emit, generateId, EVENTS } from './store.js';
+import { state, emit, generateId, EVENTS, DONE_CATEGORY_ID } from './store.js';
 
 // --- Tasks ---
 
@@ -16,6 +16,7 @@ export function addTask({ title, categoryId = null, priority = 'medium' }) {
     timer: null,
     dueDate: null,
     subtasks: [],
+    originalCategoryId: null,
   };
   state.tasks.push(task);
   emit(EVENTS.TASKS_CHANGED);
@@ -44,13 +45,72 @@ export function deleteTask(id) {
   return true;
 }
 
+export function completeTask(id) {
+  const task = state.tasks.find(t => t.id === id);
+  if (!task) return null;
+  if (task.completed) return task;
+  const newOrder = getMaxOrder(DONE_CATEGORY_ID) + 1;
+  task.originalCategoryId = task.categoryId;
+  task.categoryId = DONE_CATEGORY_ID;
+  task.completed = true;
+  task.completedAt = Date.now();
+  task.order = newOrder;
+  emit(EVENTS.TASKS_CHANGED);
+  return task;
+}
+
+export function uncompleteTask(id) {
+  const task = state.tasks.find(t => t.id === id);
+  if (!task) return null;
+  const original = task.originalCategoryId;
+  const restored = state.categories.some(c => c.id === original) ? original : null;
+  const newOrder = getMaxOrder(restored) + 1;
+  task.categoryId = restored;
+  task.completed = false;
+  task.completedAt = null;
+  task.originalCategoryId = null;
+  task.order = newOrder;
+  emit(EVENTS.TASKS_CHANGED);
+  return task;
+}
+
 export function toggleTask(id) {
   const task = state.tasks.find(t => t.id === id);
   if (!task) return null;
-  task.completed = !task.completed;
-  task.completedAt = task.completed ? Date.now() : null;
+  return task.completed ? uncompleteTask(id) : completeTask(id);
+}
+
+export function clearCompleted() {
+  const removed = state.tasks.filter(t => t.categoryId === DONE_CATEGORY_ID);
+  state.tasks = state.tasks.filter(t => t.categoryId !== DONE_CATEGORY_ID);
   emit(EVENTS.TASKS_CHANGED);
-  return task;
+  return removed;
+}
+
+export function getDoneTasks() {
+  return state.tasks
+    .filter(t => t.categoryId === DONE_CATEGORY_ID)
+    .sort((a, b) => (b.completedAt || 0) - (a.completedAt || 0));
+}
+
+export function groupCompletedByDay(now = Date.now()) {
+  const startOfToday = new Date(now);
+  startOfToday.setHours(0, 0, 0, 0);
+  const todayStart = startOfToday.getTime();
+  const yesterdayStart = todayStart - 24 * 60 * 60 * 1000;
+
+  const groups = { today: [], yesterday: [], earlier: [] };
+  for (const task of getDoneTasks()) {
+    const ts = task.completedAt || 0;
+    if (ts >= todayStart) {
+      groups.today.push(task);
+    } else if (ts >= yesterdayStart) {
+      groups.yesterday.push(task);
+    } else {
+      groups.earlier.push(task);
+    }
+  }
+  return groups;
 }
 
 export function reorderTasks(categoryId, orderedIds) {
@@ -75,7 +135,9 @@ export function moveTask(taskId, newCategoryId, newOrder) {
 
 export function getTasksByCategory(categoryId) {
   return state.tasks
-    .filter(t => categoryId === 'all' ? true : t.categoryId === categoryId)
+    .filter(t => categoryId === 'all'
+      ? t.categoryId !== DONE_CATEGORY_ID
+      : t.categoryId === categoryId)
     .sort((a, b) => {
       if (a.completed !== b.completed) return a.completed ? 1 : -1;
       return a.order - b.order;

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>TaskFlow - Promo Tile</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      width: 440px;
+      height: 280px;
+      overflow: hidden;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: linear-gradient(145deg, #FFF7ED 0%, #FAFAF9 40%, #F5F5F4 70%, #FEF3C7 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      position: relative;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Decorative background circles */
+    body::before {
+      content: '';
+      position: absolute;
+      top: -80px;
+      right: -60px;
+      width: 250px;
+      height: 250px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(234,88,12,0.07) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    body::after {
+      content: '';
+      position: absolute;
+      bottom: -60px;
+      left: -40px;
+      width: 200px;
+      height: 200px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(234,88,12,0.05) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .logo-icon {
+      width: 72px;
+      height: 72px;
+      background: #EA580C;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 32px rgba(234,88,12,0.3), 0 2px 8px rgba(234,88,12,0.15), inset 0 1px 0 rgba(255,255,255,0.15);
+      position: relative;
+      z-index: 1;
+    }
+
+    .logo-icon svg {
+      width: 36px;
+      height: 36px;
+      color: white;
+    }
+
+    .text-group {
+      text-align: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .app-name {
+      font-size: 32px;
+      font-weight: 800;
+      color: #1C1917;
+      letter-spacing: -1.5px;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      font-size: 15px;
+      font-weight: 500;
+      color: #78716C;
+      letter-spacing: -0.2px;
+    }
+  </style>
+</head>
+<body>
+  <div class="logo-icon">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="20 6 9 17 4 12"></polyline>
+    </svg>
+  </div>
+  <div class="text-group">
+    <div class="app-name">TaskFlow</div>
+    <div class="subtitle">Sidebar Task Manager</div>
+  </div>
+</body>
+</html>

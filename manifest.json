@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "TaskFlow",
-  "version": "1.0.0",
-  "description": "Pinned sidebar task manager with countdown timers",
+  "version": "1.1.0",
+  "description": "Sidebar task manager with a Done view, search, countdown timers, due-date reminders, and backup.",
   "minimum_chrome_version": "114",
   "permissions": ["sidePanel", "storage", "notifications", "alarms"],
   "side_panel": {

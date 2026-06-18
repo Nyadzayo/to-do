@@ -13,6 +13,22 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   }
 });
 
+// Read tasks from a storage area, reconstructing chunked arrays if needed.
+async function readTasks(area) {
+  const tasksResult = await area.get('tf_tasks');
+  let tasks = tasksResult.tf_tasks || [];
+  if (tasks === '__chunked__') {
+    const countResult = await area.get('tf_tasks_count');
+    const count = countResult.tf_tasks_count || 0;
+    tasks = [];
+    for (let i = 0; i < count; i++) {
+      const chunkResult = await area.get(`tf_tasks_${i}`);
+      tasks.push(...(chunkResult[`tf_tasks_${i}`] || []));
+    }
+  }
+  return Array.isArray(tasks) ? tasks : [];
+}
+
 // Handle alarm fires
 chrome.alarms.onAlarm.addListener(async (alarm) => {
   // Notify the panel (may fail if closed)
@@ -48,21 +64,16 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
     message = `You worked for ${durationMin} minutes.`;
   } else if (alarm.name.startsWith('task-')) {
     const taskId = alarm.name.replace('task-', '');
-    const tasksResult = await area.get('tf_tasks');
-    let tasks = tasksResult.tf_tasks || [];
-    // Handle chunked tasks
-    if (tasks === '__chunked__') {
-      const countResult = await area.get('tf_tasks_count');
-      const count = countResult.tf_tasks_count || 0;
-      tasks = [];
-      for (let i = 0; i < count; i++) {
-        const chunkResult = await area.get(`tf_tasks_${i}`);
-        tasks.push(...(chunkResult[`tf_tasks_${i}`] || []));
-      }
-    }
-    const task = tasks.find(t => t.id === taskId);
+    const task = (await readTasks(area)).find(t => t.id === taskId);
     title = "Time's Up";
     message = task ? `Time's up for: ${task.title}` : 'Task timer complete.';
+  } else if (alarm.name.startsWith('due_')) {
+    const taskId = alarm.name.slice('due_'.length);
+    const task = (await readTasks(area)).find(t => t.id === taskId);
+    // Skip if the task was completed or deleted before the alarm fired.
+    if (!task || task.completed || task.categoryId === 'done') return;
+    title = 'Task due';
+    message = `"${task.title}" is due.`;
   } else {
     return;
   }
