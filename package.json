@@ -1,0 +1,10 @@
+{
+  "name": "taskflow",
+  "version": "1.0.0",
+  "private": true,
+  "description": "TaskFlow Chrome side-panel to-do extension (no build step; tests run on Node's built-in runner)",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  }
+}
